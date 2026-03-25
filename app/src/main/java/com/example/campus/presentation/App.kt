@@ -41,18 +41,7 @@ import com.example.myapplication.LoginScreen
 val Orange = Color(0xFFFF9800)
 
 @Composable
-fun App(
-    userdata: UserModel= UserModel(
-        FullName = "",
-        Fakultet = "",
-        Guruh = "",
-        Qavat = "",
-        Xona = "",
-        password = "",
-        Login = "",
-        AccesLevel = 0
-    )
-) {
+fun App() {
     var isAdmin by rememberSaveable{mutableStateOf(false)}
     var isQavatSardori by rememberSaveable{mutableStateOf(false)}
     var dark by rememberSaveable{mutableStateOf(false)}
@@ -135,7 +124,7 @@ fun App(
                             )
                             Screen.LibsAriza -> LibsAriza()
                             Screen.Parametrlar -> ParametrlarScreen(
-                                darktheme = { it ->
+                                darktheme = {
                                     dark = it
                                 },
                                 checked = dark

@@ -62,47 +62,47 @@ fun ParametrlarScreen(
             }
 
             item {
-//                SettingsItem(
-//                    icon = Icons.Default.Lightbulb,
-//                    title = "Tungi mavzu",
-//                    trailing = {
-//                        Switch(
-//                            checked = checked,
-//                            onCheckedChange = {
-//                                darktheme(it)
-//                            }
-//                        )
-//                    }
-//                )
+                SettingsItem(
+                    icon = Icons.Default.Lightbulb,
+                    title = "Tungi mavzu",
+                    trailing = {
+                        Switch(
+                            checked = checked,
+                            onCheckedChange = {
+                                darktheme(it)
+                            }
+                        )
+                    }
+                )
             }
 
             item {
-//                SettingsItem(
-//                    icon = Icons.Default.Notifications,
-//                    title = "Bildirishnomalar",
-//                    trailing = {
-//                        Icon(
-//                            Icons.Default.ChevronRight,
-//                            contentDescription = null,
-//                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-//                        )
-//                    }
-//                )
+                SettingsItem(
+                    icon = Icons.Default.Notifications,
+                    title = "Bildirishnomalar",
+                    trailing = {
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                )
             }
 
             item {
-//                SettingsItem(
-//                    icon = Icons.Default.Language,
-//                    title = "Til",
-//                    subtitle = "O'zbekcha",
-//                    trailing = {
-//                        Icon(
-//                            Icons.Default.ChevronRight,
-//                            contentDescription = null,
-//                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-//                        )
-//                    }
-//                )
+                SettingsItem(
+                    icon = Icons.Default.Language,
+                    title = "Til",
+                    subtitle = "O'zbekcha",
+                    trailing = {
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                )
             }
 
             item {
@@ -116,17 +116,17 @@ fun ParametrlarScreen(
             }
 
             item {
-//                SettingsItem(
-//                    icon = Icons.Default.Lock,
-//                    title = "Parolni o'zgartirish",
-//                    trailing = {
-//                        Icon(
-//                            Icons.Default.ChevronRight,
-//                            contentDescription = null,
-//                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-//                        )
-//                    }
-//                )
+                SettingsItem(
+                    icon = Icons.Default.Lock,
+                    title = "Parolni o'zgartirish",
+                    trailing = {
+                        Icon(
+                            Icons.Default.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                )
             }
 
             item {

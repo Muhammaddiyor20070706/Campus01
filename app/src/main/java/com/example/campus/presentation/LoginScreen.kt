@@ -1,5 +1,6 @@
 package com.example.myapplication
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,10 +18,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -35,12 +39,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.campus.Data.UserModel
+import com.example.campus.R
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
@@ -50,9 +57,6 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
     var password by rememberSaveable() { mutableStateOf("") }
     var passwordVisible by rememberSaveable() { mutableStateOf(false) }
     var showAlertDialog by rememberSaveable() {mutableStateOf(false) }
-
-
-
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -82,15 +86,16 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                 verticalArrangement = Arrangement.Center
             ) {
                 Surface(
-                    modifier = Modifier.size(80.dp),
+                    modifier = Modifier.size(110.dp),
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer
+                    color = MaterialTheme.colorScheme.surface
                 ) {
-//                    Image(
-//                        painter = painterResource(R.drawable.compose_multiplatform),
-//                        contentDescription = null,
-//                        modifier = Modifier.padding(16.dp)
-//                    )
+                    Image(
+                        painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                        contentDescription = null,
+                        modifier = Modifier,
+                        contentScale = ContentScale.Crop
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -129,12 +134,12 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     leadingIcon = { Icon(Icons.Default.Lock, null) },
                     trailingIcon = {
-//                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-//                            Icon(
-//                                if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
-//                                contentDescription = null
-//                            )
-//                        }
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                contentDescription = null
+                            )
+                        }
                     },
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

@@ -41,6 +41,14 @@ android {
 }
 
 dependencies {
+    implementation( libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.material.icons.extended)//Material extended icons pack
+
+    implementation(libs.androidx.media3.ui) // Use the same version as your other media3 libs
+    implementation(libs.androidx.media3.exoplayer.v151)
+    implementation(libs.androidx.media3.common)
+
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -50,6 +58,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.firebase.firestore)
+    implementation(libs.androidx.media3.common.ktx)
+    implementation(libs.androidx.media3.exoplayer)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

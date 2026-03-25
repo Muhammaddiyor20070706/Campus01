@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,11 +28,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,8 +50,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.campus.R
 
 
 @Composable
@@ -74,15 +81,15 @@ fun HomeScreen() {
 
         item {
             Row(modifier = Modifier.fillMaxWidth()) {
-//                StatusCard(
-//                    title = "Yoqlama Holati",
-//                    value = "3 ta yo'q",
-//                    subValue = "2 ta ruxsatda",
-//                    icon = Icons.Default.ErrorOutline,
-//                    iconColor = MaterialTheme.colorScheme.error,
-//                    modifier = Modifier.weight(1f),
-//                    delay = 400
-//                )
+                StatusCard(
+                    title = "Yoqlama Holati",
+                    value = "3 ta yo'q",
+                    subValue = "2 ta ruxsatda",
+                    icon = Icons.Default.ErrorOutline,
+                    iconColor = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.weight(1f),
+                    delay = 400
+                )
                 Spacer(modifier = Modifier.width(16.dp))
                 StatusCard(
                     title = "Chiqish Ruxsatnomasi",
@@ -106,7 +113,8 @@ fun HomeScreen() {
 fun HeaderSection(visible: Boolean) {
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(600)) + slideInVertically(tween(600)) { -it / 2 }
+        enter = fadeIn(tween(600))
+                + slideInVertically(tween(600)) { -it / 2 }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -117,12 +125,12 @@ fun HeaderSection(visible: Boolean) {
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
-//                Image(
-//                    painter =,
-//                    contentDescription = "Profile",
-//                    modifier = Modifier.padding(8.dp),
-//                    contentScale = ContentScale.Fit
-//                )
+                Image(
+                    painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                    contentDescription = "Profile",
+                    modifier = Modifier.padding(8.dp),
+                    contentScale = ContentScale.Fit
+                )
             }
 
             Spacer(modifier = Modifier.width(16.dp))
@@ -148,7 +156,11 @@ fun HeaderSection(visible: Boolean) {
 fun WelcomeSection(visible: Boolean) {
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(600, 200)) + slideInHorizontally(tween(600, 200)) { -it / 2 }
+        enter = fadeIn(
+            tween(600, 200))
+                + slideInHorizontally(
+            tween(600, 200)
+        ) { -it / 2 }
     ) {
         Column {
             Text(
@@ -182,7 +194,12 @@ fun StatusCard(
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(600, delay)) + scaleIn(tween(600, delay), initialScale = 0.8f),
+        enter = fadeIn(
+            tween(600, delay)
+        ) + scaleIn(
+            tween(600, delay),
+            initialScale = 0.8f
+        ),
         modifier = modifier
     ) {
         Card(
@@ -210,7 +227,10 @@ fun StatusCard(
                     initialValue = 1f,
                     targetValue = 1.15f,
                     animationSpec = infiniteRepeatable(
-                        animation = tween(1200, easing = FastOutSlowInEasing),
+                        animation = tween(
+                            1200,
+                            easing = FastOutSlowInEasing
+                        ),
                         repeatMode = RepeatMode.Reverse
                     ),
                     label = "scale"
@@ -249,7 +269,11 @@ fun AnnouncementCard(delay: Int = 0) {
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(600, delay)) + slideInVertically(tween(600, delay)) { it / 2 }
+        enter = fadeIn(
+            tween(600, delay)
+        ) + slideInVertically(
+            tween(600, delay)
+        ) { it / 2 }
     ) {
         Card(
             shape = RoundedCornerShape(24.dp),
@@ -283,13 +307,13 @@ fun AnnouncementCard(delay: Int = 0) {
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
-//                    IconButton(onClick = {}) {
-//                        Icon(
-//                            Icons.Default.MoreHoriz,
-//                            contentDescription = "More",
-//                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-//                        )
-//                    }
+                    IconButton(onClick = {}) {
+                        Icon(
+                            Icons.Default.MoreHoriz,
+                            contentDescription = "More",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Surface(
