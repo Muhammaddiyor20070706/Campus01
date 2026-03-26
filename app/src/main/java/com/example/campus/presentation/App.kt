@@ -1,68 +1,88 @@
 package com.example.campus.presentation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.campus.Data.ArizaModel
 import com.example.campus.Data.UserModel
 import com.example.myapplication.LoginScreen
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
 
-val Orange = Color(0xFFFF9800)
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun App() {
-    var isAdmin by rememberSaveable{mutableStateOf(false)}
-    var isQavatSardori by rememberSaveable{mutableStateOf(false)}
-    var dark by rememberSaveable{mutableStateOf(false)}
+    var isAdmin by rememberSaveable { mutableStateOf(false) }
+    var isQavatSardori by rememberSaveable { mutableStateOf(false) }
+    var dark by rememberSaveable { mutableStateOf(false) }
+    
     AppTheme(darkTheme = dark) {
-        var currentScreen by rememberSaveable { mutableStateOf(Screen.Login) }
+        var currentScreen by rememberSaveable { mutableStateOf(Screen.Asosi) }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
             Scaffold(
-                bottomBar = {
+                floatingActionButton = {
                     AnimatedVisibility(
-                        visible = currentScreen != Screen.Ariza && currentScreen != Screen.Login,
-                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+                        visible = currentScreen == Screen.Asosi,
+                        enter = fadeIn() + scaleIn(),
+                        exit = fadeOut() + scaleOut()
                     ) {
-                        BottomNavigationBar(
-                            currentScreen = currentScreen,
-                            onScreenSelected = { currentScreen = it }
-                        )
+                        ExtendedFloatingActionButton(
+                            onClick = { currentScreen = Screen.Ariza },
+                            containerColor = Color(0xFF13234F),
+                            contentColor = Color.White,
+                            shape = RoundedCornerShape(32.dp),
+                            modifier = Modifier.padding(bottom = 16.dp, end = 8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "New Request",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             ) { paddingValues ->
@@ -86,7 +106,7 @@ fun App() {
                         },
                         label = "screen_transition"
                     ) { screen ->
-                        val User = UserModel(
+                        val userPlaceholder = UserModel(
                             FullName = "",
                             Fakultet = "",
                             Guruh = "",
@@ -96,38 +116,92 @@ fun App() {
                             Login = "",
                             AccesLevel = 0
                         )
+                        val db = Firebase.firestore
+                        var Arizalarim = ArrayList<ArizaModel>()
                         when (screen) {
                             Screen.Login -> LoginScreen(
-                                onLoginSuccess = {user ->
+                                onLoginSuccess = { user ->
                                     when (user.AccesLevel) {
                                         2 -> {
                                             isQavatSardori = !isQavatSardori
                                             currentScreen = Screen.Asosi
                                             isAdmin = false
+                                            userPlaceholder.FullName = user.FullName
+                                            userPlaceholder.Fakultet = user.Fakultet
+                                            userPlaceholder.Guruh = user.Guruh
+                                            userPlaceholder.Qavat = user.Qavat
+                                            userPlaceholder.Xona = user.Xona
+                                            userPlaceholder.password = user.password
+                                            userPlaceholder.Login = user.Login
+                                            userPlaceholder.AccesLevel = user.AccesLevel
+                                            db.collection("Arizalar")
+                                                .get()
+                                                .addOnSuccessListener { result ->
+                                                    for (document in result) {
+                                                        if (document.data["Qavat"].toString()==user.Qavat){
+                                                            Arizalarim.add(ArizaModel(
+                                                                User = document.data["User"] as UserModel,
+                                                                Destination = document.data["Destination"].toString(),
+                                                                Reason = document.data["Reason"].toString(),
+                                                                Departure = document.data["Deperture"].toString(),
+                                                                ReturnDate = document.data["ReturnDate"].toString(),
+                                                                Contact = document.data["Contact"].toString(),
+                                                                Time = document.data["Time"].toString(),
+                                                                state = document.data["state"] as MutableState<String>
+                                                            ))
+                                                        }
+                                                    }
+                                                }
+
+
                                         }
                                         3 -> {
                                             currentScreen = Screen.Asosi
-                                            isAdmin = !isAdmin
+                                            isAdmin = true
+                                            userPlaceholder.FullName = user.FullName
+                                            userPlaceholder.Fakultet = user.Fakultet
+                                            userPlaceholder.Guruh = user.Guruh
+                                            userPlaceholder.Qavat = user.Qavat
+                                            userPlaceholder.Xona = user.Xona
+                                            userPlaceholder.password = user.password
+                                            userPlaceholder.Login = user.Login
+                                            userPlaceholder.AccesLevel = user.AccesLevel
+
                                         }
-                                        1-> {
+                                        1 -> {
+                                            currentScreen = Screen.Asosi
                                             isAdmin = false
-                                            isQavatSardori=false
+                                            isQavatSardori = false
+                                            userPlaceholder.FullName = user.FullName
+                                            userPlaceholder.Fakultet = user.Fakultet
+                                            userPlaceholder.Guruh = user.Guruh
+                                            userPlaceholder.Qavat = user.Qavat
+                                            userPlaceholder.Xona = user.Xona
+                                            userPlaceholder.password = user.password
+                                            userPlaceholder.Login = user.Login
+                                            userPlaceholder.AccesLevel = user.AccesLevel
                                         }
                                     }
                                 }
                             )
 
-                            Screen.Asosi -> HomeScreen()
+                            Screen.Asosi -> HomeScreen(
+                                userPlaceholder,
+                                onSettings = { currentScreen = Screen.Parametrlar },
+                                Total =3 ,
+                                Pending = 8,
+                                Approved = 9,
+                                Arizalarim = Arizalarim
+                            )
                             Screen.Ariza -> ArizaScreen(
-                                User = User,
+                                User = userPlaceholder,
                                 onBack = { currentScreen = Screen.Asosi }
                             )
                             Screen.LibsAriza -> LibsAriza()
                             Screen.Parametrlar -> ParametrlarScreen(
-                                darktheme = {
-                                    dark = it
-                                },
-                                checked = dark
+                                darktheme = { dark = it },
+                                checked = dark,
+                                onBack = {currentScreen=Screen.Asosi}
                             )
                         }
                     }
@@ -138,58 +212,5 @@ fun App() {
 }
 
 enum class Screen {
-    Login, Asosi, Ariza, Parametrlar,LibsAriza
-}
-
-@Composable
-fun BottomNavigationBar(
-    currentScreen: Screen,
-    onScreenSelected: (Screen) -> Unit
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 8.dp,
-        shadowElevation = 16.dp,
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        NavigationBar(
-            containerColor = Color.Transparent,
-            tonalElevation = 0.dp
-        ) {
-            NavigationBarItem(
-                selected = currentScreen == Screen.Asosi,
-                onClick = { onScreenSelected(Screen.Asosi) },
-                icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                label = { Text("Asosiy") },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            )
-            NavigationBarItem(
-                selected = currentScreen == Screen.Ariza,
-                onClick = { onScreenSelected(Screen.Ariza) },
-                icon = { Icon(Icons.Default.Edit, contentDescription = "Ariza") },
-                label = { Text("Ariza") },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            )
-            NavigationBarItem(
-                selected = currentScreen == Screen.Parametrlar,
-                onClick = { onScreenSelected(Screen.Parametrlar) },
-                icon = { Icon(Icons.Default.Settings, contentDescription = "Parametrlar") },
-                label = { Text("Parametrlar") },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.primary,
-                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                )
-            )
-        }
-    }
+    Login, Asosi, Ariza, Parametrlar, LibsAriza
 }

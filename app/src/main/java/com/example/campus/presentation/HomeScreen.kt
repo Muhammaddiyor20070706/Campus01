@@ -1,331 +1,331 @@
 package com.example.campus.presentation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.campus.R
-
+import androidx.compose.ui.unit.sp
+import com.example.campus.Data.ArizaModel
+import com.example.campus.Data.UserModel
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    User: UserModel,
+    onSettings: () -> Unit,
+    Total: Int,
+    Pending: Int,
+    Approved: Int,
+    Arizalarim: ArrayList<ArizaModel>
+) {
+    val darkBlue = Color(0xFF13234F)
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
 
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp)
+            .background(darkBlue)
     ) {
-        item {
-            HeaderSection(visible)
-        }
-
-        item {
-            WelcomeSection(visible)
-        }
-
-        item {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                StatusCard(
-                    title = "Yoqlama Holati",
-                    value = "3 ta yo'q",
-                    subValue = "2 ta ruxsatda",
-                    icon = Icons.Default.ErrorOutline,
-                    iconColor = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f),
-                    delay = 400
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                StatusCard(
-                    title = "Chiqish Ruxsatnomasi",
-                    value = "Tasdiqlangan",
-                    subValue = "22-aprel, 14:30",
-                    icon = Icons.Outlined.CheckCircle,
-                    iconColor = Color(0xFF4CAF50),
-                    modifier = Modifier.weight(1f),
-                    delay = 600
-                )
-            }
-        }
-
-        item {
-            AnnouncementCard(delay = 800)
-        }
-    }
-}
-
-@Composable
-fun HeaderSection(visible: Boolean) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(600))
-                + slideInVertically(tween(600)) { -it / 2 }
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Surface(
-                modifier = Modifier.size(56.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
-                    contentDescription = "Profile",
-                    modifier = Modifier.padding(8.dp),
-                    contentScale = ContentScale.Fit
-                )
-            }
-
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(
-                    "Cyber University",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                )
-                Text(
-                    "Raqamli universitet tizimi",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun WelcomeSection(visible: Boolean) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(
-            tween(600, 200))
-                + slideInHorizontally(
-            tween(600, 200)
-        ) { -it / 2 }
-    ) {
-        Column {
-            Text(
-                "Assalomu alaykum,",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Text(
-                "Ism Familiya",
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            )
-        }
-    }
-}
-
-@Composable
-fun StatusCard(
-    title: String,
-    value: String,
-    subValue: String,
-    icon: ImageVector,
-    iconColor: Color,
-    modifier: Modifier = Modifier,
-    delay: Int = 0
-) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
-
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(
-            tween(600, delay)
-        ) + scaleIn(
-            tween(600, delay),
-            initialScale = 0.8f
-        ),
-        modifier = modifier
-    ) {
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            modifier = Modifier.height(160.dp)
+        // --- TOP SECTION ---
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { -it / 2 })
         ) {
             Column(
                 modifier = Modifier
-                    .padding(16.dp)
-                    .fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
+                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                    .fillMaxWidth()
             ) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                
-                val infiniteTransition = rememberInfiniteTransition(label = "icon_anim")
-                val scale by infiniteTransition.animateFloat(
-                    initialValue = 1f,
-                    targetValue = 1.15f,
-                    animationSpec = infiniteRepeatable(
-                        animation = tween(
-                            1200,
-                            easing = FastOutSlowInEasing
-                        ),
-                        repeatMode = RepeatMode.Reverse
-                    ),
-                    label = "scale"
-                )
-
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = iconColor,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .graphicsLayer(scaleX = scale, scaleY = scale)
-                )
-
-                Column {
-                    Text(
-                        value,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = iconColor
-                    )
-                    Text(
-                        subValue,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun AnnouncementCard(delay: Int = 0) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
-
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(
-            tween(600, delay)
-        ) + slideInVertically(
-            tween(600, delay)
-        ) { it / 2 }
-    ) {
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
+                // Greeting and Profile Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = CircleShape,
-                            color = Orange.copy(alpha = 0.2f)
-                        ) {
-                            Icon(
-                                Icons.Default.Notifications,
-                                contentDescription = null,
-                                tint = Orange,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
+                    Column {
                         Text(
-                            "E'lonlar",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            text = "Good day,",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontFamily = FontFamily.Serif
+                        )
+                        Text(
+                            text = User.FullName,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 28.sp
+                            ),
+                            color = Color.White,
+                            fontFamily = FontFamily.Serif
                         )
                     }
-                    IconButton(onClick = {}) {
+
+                    // Settings Icon
+                    Surface(
+                        modifier = Modifier.size(44.dp),
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.15f)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            IconButton (
+                                onClick = onSettings
+                            ){
+                                Icon(imageVector = Icons.Default.Settings,
+                                    contentDescription = null,
+                                    tint = Color.White.copy(alpha = 0.8f),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Room and ID info
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "🏠 Room ${User.Qavat} ${User.Xona} • ${User.Guruh}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.8f),
+                        fontFamily = FontFamily.Serif
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Statistics Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    StatCard(Total.toString(), "Total", Modifier.weight(1f))
+                    StatCard(Pending.toString(), "Pending", Modifier.weight(1f), textColor = Color(0xFFFBBF24))
+                    StatCard(Approved.toString(), "Approved", Modifier.weight(1f), textColor = Color(0xFF34D399))
+                }
+            }
+        }
+
+        // --- BOTTOM SECTION (White Content Area) ---
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = Color.White,
+            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(top = 32.dp, start = 24.dp, end = 24.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                item {
+                    Text(
+                        text = "My Requests",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Serif
+                        ),
+                        color = darkBlue
+                    )
+                }
+
+                items(Arizalarim.size) {
+                    RequestListItem(
+                        title = Arizalarim[it].Destination,
+                        dateTime = "Mar 26, 2026 • 09:14",
+                        status = "Pending",
+                        statusColor = Color(0xFFF59E0B),
+                        icon = Icons.Default.MeetingRoom,
+                        hasTimeline = true
+                    )
+                }
+
+                item {
+                    RequestListItem(
+                        title = "National Hospital",
+                        dateTime = "Mar 25, 2026 • 14:30",
+                        status = "Approved",
+                        statusColor = Color(0xFF10B981),
+                        icon = Icons.Default.MeetingRoom,
+                        message = "Please return before 20:00."
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StatCard(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    textColor: Color = Color.White
+) {
+    Surface(
+        modifier = modifier.height(90.dp),
+        color = Color(0xFF2D3B64),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = textColor
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White.copy(alpha = 0.6f)
+            )
+        }
+    }
+}
+
+@Composable
+fun RequestListItem(
+    title: String,
+    dateTime: String,
+    status: String,
+    statusColor: Color,
+    icon: ImageVector,
+    hasTimeline: Boolean = false,
+    message: String? = null
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Icon Container
+                Surface(
+                    modifier = Modifier.size(48.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(0xFFF1F5F9)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Default.MoreHoriz,
-                            contentDescription = "More",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            imageVector = icon,
+                            contentDescription = null,
+                            tint = Color(0xFF94A3B8),
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }
+
+                Spacer(modifier = Modifier.width(16.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color(0xFF13234F)
+                    )
+                    Text(
+                        text = dateTime,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray
+                    )
+                }
+
+                // Status Badge
+                Surface(
+                    color = statusColor.copy(alpha = 0.1f),
+                    shape = RoundedCornerShape(20.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (status == "Pending") Icons.Default.HourglassEmpty else Icons.Default.Check,
+                            contentDescription = null,
+                            tint = statusColor,
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = status,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = statusColor
+                        )
+                    }
+                }
+            }
+
+            if (hasTimeline) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 16.dp),
+                    color = Color(0xFFF1F5F9)
+                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Departure",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.Gray
+                        )
+                        Text(
+                            text = "Mar 28",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Return",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.Gray
+                        )
+                        Text(
+                            text = "Mar 28",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                    }
+                }
+            }
+
+            if (message != null) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(16.dp)
+                    color = Color(0xFFF0FDF4),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(
-                        "Bugun: Majlis soat 20:00 da boshlanadi. Barcha talabalar ishtirok etishi shart.",
-                        modifier = Modifier.padding(16.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = message,
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontStyle = FontStyle.Italic,
+                            color = Color(0xFF166534)
+                        )
                     )
                 }
             }

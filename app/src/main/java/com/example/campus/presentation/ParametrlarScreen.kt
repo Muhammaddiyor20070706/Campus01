@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,170 +14,183 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParametrlarScreen(
-    darktheme: (Boolean)-> Unit,
+    onBack: () -> Unit,
+    darktheme: (Boolean) -> Unit,
     checked: Boolean = false
 ) {
+    val darkBlue = Color(0xFF13234F)
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        "Sozlamalar",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                        "Settings",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Serif
+                        ),
+                        color = darkBlue
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = darkBlue)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
-        }
+        },
+        containerColor = Color.White
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item {
-                ProfileSection()
+            // --- TOP PROFILE SECTION ---
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(darkBlue)
+                    .padding(vertical = 32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Surface(
+                        modifier = Modifier.size(100.dp),
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.2f)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(50.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "Amir Karimov",
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Serif
+                        ),
+                        color = Color.White
+                    )
+                    Text(
+                        text = "STU-2024-001 • Room 204-B",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontFamily = FontFamily.Serif
+                    )
+                }
             }
 
-            item {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    "Asosiy sozlamalar",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-                )
-            }
+            // --- SETTINGS LIST ---
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = Color.White,
+                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    item {
+                        Text(
+                            text = "Preferences",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = darkBlue
+                            ),
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
 
-            item {
-                SettingsItem(
-                    icon = Icons.Default.Lightbulb,
-                    title = "Tungi mavzu",
-                    trailing = {
-                        Switch(
-                            checked = checked,
-                            onCheckedChange = {
-                                darktheme(it)
+                    item {
+                        SettingsItem(
+                            icon = Icons.Default.DarkMode,
+                            title = "Dark Mode",
+                            trailing = {
+                                Switch(
+                                    checked = checked,
+                                    onCheckedChange = { darktheme(it) },
+                                    colors = SwitchDefaults.colors(
+                                        checkedThumbColor = Color.White,
+                                        checkedTrackColor = darkBlue
+                                    )
+                                )
                             }
                         )
                     }
-                )
-            }
 
-            item {
-                SettingsItem(
-                    icon = Icons.Default.Notifications,
-                    title = "Bildirishnomalar",
-                    trailing = {
-                        Icon(
-                            Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    item {
+                        SettingsItem(
+                            icon = Icons.Default.Notifications,
+                            title = "Notifications",
+                            trailing = {
+                                Icon(Icons.Default.ChevronRight, null, tint = Color.Gray)
+                            }
                         )
                     }
-                )
-            }
 
-            item {
-                SettingsItem(
-                    icon = Icons.Default.Language,
-                    title = "Til",
-                    subtitle = "O'zbekcha",
-                    trailing = {
-                        Icon(
-                            Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    item {
+                        SettingsItem(
+                            icon = Icons.Default.Language,
+                            title = "Language",
+                            subtitle = "English",
+                            trailing = {
+                                Icon(Icons.Default.ChevronRight, null, tint = Color.Gray)
+                            }
                         )
                     }
-                )
-            }
 
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    "Xavfsizlik",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
-                )
-            }
-
-            item {
-                SettingsItem(
-                    icon = Icons.Default.Lock,
-                    title = "Parolni o'zgartirish",
-                    trailing = {
-                        Icon(
-                            Icons.Default.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = "Account",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = darkBlue
+                            ),
+                            modifier = Modifier.padding(bottom = 8.dp)
                         )
                     }
-                )
-            }
 
-            item {
-                SettingsItem(
-                    icon = Icons.AutoMirrored.Filled.ExitToApp,
-                    title = "Chiqish",
-                    titleColor = MaterialTheme.colorScheme.error,
-                    iconColor = MaterialTheme.colorScheme.error,
-                    trailing = {}
-                )
+                    item {
+                        SettingsItem(
+                            icon = Icons.Default.Lock,
+                            title = "Change Password",
+                            trailing = {
+                                Icon(Icons.Default.ChevronRight, null, tint = Color.Gray)
+                            }
+                        )
+                    }
+
+                    item {
+                        SettingsItem(
+                            icon = Icons.Default.Logout,
+                            title = "Logout",
+                            titleColor = Color.Red,
+                            iconColor = Color.Red,
+                            trailing = {}
+                        )
+                    }
+                }
             }
         }
-    }
-}
-
-@Composable
-fun ProfileSection() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Surface(
-            modifier = Modifier.size(100.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shadowElevation = 2.dp
-        ) {
-            Icon(
-                Icons.Default.Person,
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            "Ism Familiya",
-            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            "ID: 2110456 • Talaba",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
@@ -186,14 +199,14 @@ fun SettingsItem(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
-    titleColor: Color = MaterialTheme.colorScheme.onSurface,
-    iconColor: Color = MaterialTheme.colorScheme.primary,
+    titleColor: Color = Color(0xFF13234F),
+    iconColor: Color = Color(0xFF13234F),
     trailing: @Composable () -> Unit
 ) {
     Surface(
         onClick = { },
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+        color = Color(0xFFF1F5F9).copy(alpha = 0.5f),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -212,7 +225,9 @@ fun SettingsItem(
                         icon,
                         contentDescription = null,
                         tint = iconColor,
-                        modifier = Modifier.padding(10.dp).size(24.dp)
+                        modifier = Modifier
+                            .padding(10.dp)
+                            .size(22.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(16.dp))
@@ -226,7 +241,7 @@ fun SettingsItem(
                         Text(
                             subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = Color.Gray
                         )
                     }
                 }
