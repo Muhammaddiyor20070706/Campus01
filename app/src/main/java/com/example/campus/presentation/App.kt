@@ -155,7 +155,7 @@ fun App() {
 
 
                                         }
-                                        3 -> {
+                                        3 ->{
                                             currentScreen = Screen.Asosi
                                             isAdmin = true
                                             userPlaceholder.FullName = user.FullName
