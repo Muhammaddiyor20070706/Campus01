@@ -147,7 +147,7 @@ fun App() {
                                                                 ReturnDate = document.data["ReturnDate"].toString(),
                                                                 Contact = document.data["Contact"].toString(),
                                                                 Time = document.data["Time"].toString(),
-                                                                state = document.data["state"] as MutableState<String>
+                                                                state = document.data["state"].toString()
                                                             ))
                                                         }
                                                     }

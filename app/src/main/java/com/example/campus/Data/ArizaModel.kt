@@ -12,10 +12,5 @@ data class ArizaModel(
     val Contact: String = "+998 ",
     val Time: String,
 
-    val state: MutableState<String>
+    val state: String
 )
-enum class State{
-    Waiting,
-    Approved,
-    Rejected
-}

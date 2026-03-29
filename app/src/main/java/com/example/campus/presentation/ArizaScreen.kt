@@ -225,7 +225,7 @@ fun ArizaScreen(
                             ReturnDate = returnDate,
                             Contact = contact,
                             Time = "12:00",
-                            state = mutableStateOf("Waiting")
+                            state = "Pending"
                         )
 
                         db.collection("Ariza").add(Ariza)
@@ -236,7 +236,10 @@ fun ArizaScreen(
                         .height(64.dp)
                         .padding(bottom = 8.dp),
                     shape = RoundedCornerShape(24.dp),
-                    enabled = departure.isNotBlank()&& returnDate.isNotBlank()&& destination.isNotBlank()&& reason.isNotBlank(),
+                    enabled = departure.isNotBlank()&&
+                            returnDate.isNotBlank()&&
+                            destination.isNotBlank()&&
+                            reason.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = darkBlue)
                 ) {
                     Text(
@@ -267,7 +270,7 @@ fun RequestSection(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.Red.copy(alpha = 0.7f), // Matching the emoji-like icons in the screenshot
+                tint = Color.Red.copy(alpha = 0.7f),
                 modifier = Modifier.size(18.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
