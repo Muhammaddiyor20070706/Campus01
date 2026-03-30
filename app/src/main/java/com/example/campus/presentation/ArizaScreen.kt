@@ -68,6 +68,7 @@ private fun Preview() {
         AccesLevel = 3
     ))
 }
+
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -209,16 +210,11 @@ fun ArizaScreen(
             }
 
             item {
-
-                val db = Firebase.firestore
                 Button(
                     onClick = {
-//                        val current = LocalDateTime.now()
-//                        val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-//                        val currentDate = current.format(dateFormatter)
-
+                        val db = Firebase.firestore
                         val Ariza = ArizaModel(
-                            User = User,
+                            userLogin = User.Login,
                             Destination = destination,
                             Reason = reason,
                             Departure = departure,
@@ -236,9 +232,9 @@ fun ArizaScreen(
                         .height(64.dp)
                         .padding(bottom = 8.dp),
                     shape = RoundedCornerShape(24.dp),
-                    enabled = departure.isNotBlank()&&
-                            returnDate.isNotBlank()&&
-                            destination.isNotBlank()&&
+                    enabled = departure.isNotBlank() &&
+                            returnDate.isNotBlank() &&
+                            destination.isNotBlank() &&
                             reason.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = darkBlue)
                 ) {
@@ -252,7 +248,7 @@ fun ArizaScreen(
                     )
                 }
             }
-            
+
             item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
@@ -299,15 +295,15 @@ fun CustomTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { 
+        placeholder = {
             Text(
-                text = placeholder, 
+                text = placeholder,
                 color = Color.Gray.copy(alpha = 0.6f),
                 fontFamily = FontFamily.Serif
-            ) 
+            )
         },
-        leadingIcon = { 
-            Text(text = icon, modifier = Modifier.padding(start = 8.dp)) 
+        leadingIcon = {
+            Text(text = icon, modifier = Modifier.padding(start = 8.dp))
         },
         modifier = modifier
             .fillMaxWidth()

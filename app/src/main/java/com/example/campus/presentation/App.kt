@@ -28,7 +28,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,13 +35,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.campus.Data.ArizaModel
 import com.example.campus.Data.UserModel
-import com.example.myapplication.LoginScreen
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview
+@Composable
+private fun Preview() {
+    App()
+}
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -116,11 +121,13 @@ fun App() {
                             Login = "",
                             AccesLevel = 0
                         )
-                        val db = Firebase.firestore
+                        // Removed val db = Firebase.firestore from here to avoid crash in Preview.
+                        // Firebase services should not be accessed during composition in a Preview environment.
                         var Arizalarim = ArrayList<ArizaModel>()
                         when (screen) {
                             Screen.Login -> LoginScreen(
                                 onLoginSuccess = { user ->
+                                    val db = Firebase.firestore // Initialize db only when needed in the callback
                                     when (user.AccesLevel) {
                                         2 -> {
                                             isQavatSardori = !isQavatSardori
@@ -140,7 +147,7 @@ fun App() {
                                                     for (document in result) {
                                                         if (document.data["Qavat"].toString()==user.Qavat){
                                                             Arizalarim.add(ArizaModel(
-                                                                User = document.data["User"] as UserModel,
+                                                                userLogin = user.Login,
                                                                 Destination = document.data["Destination"].toString(),
                                                                 Reason = document.data["Reason"].toString(),
                                                                 Departure = document.data["Deperture"].toString(),
@@ -188,9 +195,6 @@ fun App() {
                             Screen.Asosi -> HomeScreen(
                                 userPlaceholder,
                                 onSettings = { currentScreen = Screen.Parametrlar },
-                                Total =3 ,
-                                Pending = 8,
-                                Approved = 9,
                                 Arizalarim = Arizalarim
                             )
                             Screen.Ariza -> ArizaScreen(

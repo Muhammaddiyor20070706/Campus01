@@ -6,16 +6,12 @@ plugins {
 
 android {
     namespace = "com.example.campus"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.example.campus"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -41,13 +37,12 @@ android {
 }
 
 dependencies {
-    implementation( libs.androidx.compose.material.icons.core)
-    implementation(libs.androidx.compose.material.icons.extended)//Material extended icons pack
+    implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.androidx.compose.material.icons.extended)
 
-    implementation(libs.androidx.media3.ui) // Use the same version as your other media3 libs
+    implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.media3.exoplayer.v151)
     implementation(libs.androidx.media3.common)
-
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -62,6 +57,14 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.core.i18n)
+
+    // Room
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+
+    // SQLCipher for security
+    implementation(libs.sqlcipher)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

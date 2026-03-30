@@ -19,25 +19,67 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.campus.Data.ArizaModel
 import com.example.campus.Data.UserModel
 
+@Preview
+@Composable
+private fun Preview() {
+    HomeScreen(
+        UserModel(
+            Login = "Alfraganus",
+            FullName = "",
+            Fakultet = "",
+            Guruh = "",
+            Qavat = "",
+            Xona = "",
+            password = "",
+            AccesLevel = 3
+        ),
+        {},
+        listOf(
+            ArizaModel(
+                userLogin = "",
+                Destination = "",
+                Reason = "",
+                Departure = "",
+                ReturnDate = "",
+                Contact = "",
+                Time = "",
+                state = "Approved"
+            )
+        )
+    )
+}
 @Composable
 fun HomeScreen(
     User: UserModel,
     onSettings: () -> Unit,
-    Total: Int,
-    Pending: Int,
-    Approved: Int,
-    Arizalarim: ArrayList<ArizaModel>
+    Arizalarim: List<ArizaModel>
 ) {
     val darkBlue = Color(0xFF13234F)
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
+    val pendinglist : ArrayList<ArizaModel> = ArrayList()
+    val approvedlist : ArrayList<ArizaModel> = ArrayList()
+    for (i in 0..Arizalarim.size){
+        if (Arizalarim[i].state=="Approved"){
+            approvedlist.add(Arizalarim[i])
+
+        }else if (Arizalarim[i].state=="pending"){
+            pendinglist.add(Arizalarim[i])
+        }
+    }
+    var total by remember { mutableIntStateOf(Arizalarim.size) }
+    var Pending by remember { mutableIntStateOf(pendinglist.size) }
+    var Approved by remember { mutableIntStateOf(0) }
+
+
 
     Column(
         modifier = Modifier
@@ -118,7 +160,7 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    StatCard(Total.toString(), "Total", Modifier.weight(1f))
+                    StatCard(total.toString(), "Total", Modifier.weight(1f))
                     StatCard(Pending.toString(), "Pending", Modifier.weight(1f), textColor = Color(0xFFFBBF24))
                     StatCard(Approved.toString(), "Approved", Modifier.weight(1f), textColor = Color(0xFF34D399))
                 }
@@ -147,25 +189,17 @@ fun HomeScreen(
                     )
                 }
 
-                items(Arizalarim.size) {
+                items(Arizalarim.size) { index ->
+                    val ariza = Arizalarim[index]
                     RequestListItem(
-                        title = Arizalarim[it].Destination,
-                        dateTime = "Mar 26, 2026 • 09:14",
-                        status = "Pending",
-                        statusColor = Color(0xFFF59E0B),
+                        title = ariza.Destination,
+                        dateTime = "${ariza.Departure} • ${ariza.Time}",
+                        status = ariza.state,
+                        statusColor = if (ariza.state == "Approved") Color(0xFF10B981) else Color(0xFFF59E0B),
                         icon = Icons.Default.MeetingRoom,
-                        hasTimeline = true
-                    )
-                }
-
-                item {
-                    RequestListItem(
-                        title = "National Hospital",
-                        dateTime = "Mar 25, 2026 • 14:30",
-                        status = "Approved",
-                        statusColor = Color(0xFF10B981),
-                        icon = Icons.Default.MeetingRoom,
-                        message = "Please return before 20:00."
+                        hasTimeline = true,
+                        departureDate = ariza.Departure,
+                        returnDate = ariza.ReturnDate
                     )
                 }
             }
@@ -212,7 +246,9 @@ fun RequestListItem(
     statusColor: Color,
     icon: ImageVector,
     hasTimeline: Boolean = false,
-    message: String? = null
+    message: String? = null,
+    departureDate: String = "",
+    returnDate: String = ""
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -294,7 +330,7 @@ fun RequestListItem(
                             color = Color.Gray
                         )
                         Text(
-                            text = "Mar 28",
+                            text = departureDate,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }
@@ -305,7 +341,7 @@ fun RequestListItem(
                             color = Color.Gray
                         )
                         Text(
-                            text = "Mar 28",
+                            text = returnDate,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }
