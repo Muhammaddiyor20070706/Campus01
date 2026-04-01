@@ -1,5 +1,6 @@
 package com.example.campus.presentation
 
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -28,10 +30,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
 import com.example.campus.R
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
+import kotlinx.coroutines.launch
 
 @Preview
 @Composable
@@ -40,12 +44,19 @@ private fun Preview() {
 }
 @Composable
 fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val darkBlue = Color(0xFF13234F)
     val inputContainerColor = Color(0xFF2D3B64)
     
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    val roomDatabase = AppDatabase.getDatabase(context,
+        "campus_database".toByteArray()
+    )
+    val userDao = roomDatabase.userDao()
 
     Box(
         modifier = Modifier
@@ -133,22 +144,44 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                                 if (document.data["Login"].toString() == login &&
                                     document.data["password"].toString() == password
                                 ) {
-                                    onLoginSuccess(
-                                        UserModel(
-                                            FullName = document.data["FullName"].toString(),
-                                            Fakultet = document.data["Fakultet"].toString(),
-                                            Guruh = document.data["Guruh"].toString(),
-                                            Qavat = document.data["Qavat"].toString(),
-                                            Xona = document.data["Xona"].toString(),
-                                            password = document.data["password"].toString(),
-                                            Login = document.data["Login"].toString(),
-                                            AccesLevel = document.data["AccesLevel"].toString().toInt()
+                                    val user = UserModel(
+                                        FullName = document.data["FullName"].toString(),
+                                        Fakultet = document.data["Fakultet"].toString(),
+                                        Guruh = document.data["Guruh"].toString(),
+                                        Qavat = document.data["Qavat"].toString(),
+                                        Xona = document.data["Xona"].toString(),
+                                        password = document.data["password"].toString(),
+                                        Login = document.data["Login"].toString(),
+                                        AccesLevel = document.data["AccesLevel"].toString().toInt())
+
+                                    scope.launch {
+                                        Toast.makeText(context,
+                                            "Xush kelibsiz ${user.FullName}",
+                                            Toast.LENGTH_LONG).show()
+                                        userDao.insertUser(user)
+                                        onLoginSuccess(
+                                            user
                                         )
-                                    )
-                                    return@addOnSuccessListener
+                                    }
+
+                                }else{
+                                    Toast.makeText(context,
+                                        "Login yoki parol xato",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+
+
                                 }
                             }
+                        .addOnFailureListener {
+                            scope.launch {
+                                Toast.makeText(context, "Xatolik $it",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }
+
                 },
                 modifier = Modifier
                     .fillMaxWidth()

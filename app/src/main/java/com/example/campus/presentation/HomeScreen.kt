@@ -56,37 +56,26 @@ private fun Preview() {
 }
 @Composable
 fun HomeScreen(
-    User: UserModel,
+    user: UserModel,
     onSettings: () -> Unit,
-    Arizalarim: List<ArizaModel>
+    arizalarim: List<ArizaModel>
 ) {
     val darkBlue = Color(0xFF13234F)
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
-    val pendinglist : ArrayList<ArizaModel> = ArrayList()
-    val approvedlist : ArrayList<ArizaModel> = ArrayList()
-    for (i in 0..Arizalarim.size){
-        if (Arizalarim[i].state=="Approved"){
-            approvedlist.add(Arizalarim[i])
-
-        }else if (Arizalarim[i].state=="pending"){
-            pendinglist.add(Arizalarim[i])
-        }
-    }
-    var total by remember { mutableIntStateOf(Arizalarim.size) }
-    var Pending by remember { mutableIntStateOf(pendinglist.size) }
-    var Approved by remember { mutableIntStateOf(0) }
-
-
+    
+    val pendingCount = arizalarim.count { it.state == "pending" }
+    val approvedCount = arizalarim.count { it.state == "Approved" }
+    val totalCount = arizalarim.size
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(darkBlue)
     ) {
-        // --- TOP SECTION ---
+        //TOP SECTION
         AnimatedVisibility(
             visible = visible,
             enter = fadeIn() + slideInVertically(initialOffsetY = { -it / 2 })
@@ -110,7 +99,7 @@ fun HomeScreen(
                             fontFamily = FontFamily.Serif
                         )
                         Text(
-                            text = User.FullName,
+                            text = user.FullName,
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 28.sp
@@ -146,7 +135,7 @@ fun HomeScreen(
                 // Room and ID info
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "🏠 Room ${User.Qavat} ${User.Xona} • ${User.Guruh}",
+                        text = "🏠 Room ${user.Qavat} ${user.Xona} • ${user.Guruh}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.8f),
                         fontFamily = FontFamily.Serif
@@ -160,9 +149,9 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    StatCard(total.toString(), "Total", Modifier.weight(1f))
-                    StatCard(Pending.toString(), "Pending", Modifier.weight(1f), textColor = Color(0xFFFBBF24))
-                    StatCard(Approved.toString(), "Approved", Modifier.weight(1f), textColor = Color(0xFF34D399))
+                    StatCard(totalCount.toString(), "Total", Modifier.weight(1f))
+                    StatCard(pendingCount.toString(), "Pending", Modifier.weight(1f), textColor = Color(0xFFFBBF24))
+                    StatCard(approvedCount.toString(), "Approved", Modifier.weight(1f), textColor = Color(0xFF34D399))
                 }
             }
         }
@@ -171,7 +160,7 @@ fun HomeScreen(
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = Color.White,
-            shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+            shape = RoundedCornerShape(32.dp, 32.dp, 0.dp, 0.dp) // Updated to correct parameter usage
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -189,8 +178,8 @@ fun HomeScreen(
                     )
                 }
 
-                items(Arizalarim.size) { index ->
-                    val ariza = Arizalarim[index]
+                items(arizalarim.size) { index ->
+                    val ariza = arizalarim[index]
                     RequestListItem(
                         title = ariza.Destination,
                         dateTime = "${ariza.Departure} • ${ariza.Time}",

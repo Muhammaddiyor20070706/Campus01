@@ -52,23 +52,6 @@ import com.example.campus.Data.ArizaModel
 import com.example.campus.Data.UserModel
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview
-@Composable
-private fun Preview() {
-    ArizaScreen({}, UserModel(
-        FullName = "Millajonov Muhammaddiyor",
-        Fakultet = "Muhandislik",
-        Guruh = "CYB25-103B",
-        Qavat = "6",
-        Xona = "9",
-        password = "2007",
-        Login = "Alfraganus",
-        AccesLevel = 3
-    ))
-}
-
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +83,10 @@ fun ArizaScreen(
                     title = { },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = darkBlue)
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back", tint = darkBlue
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
