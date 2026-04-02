@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,6 +38,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
 import kotlinx.serialization.Serializable
 
@@ -61,6 +64,16 @@ private fun Preview() {
 
 @Composable
 fun App() {
+    val localContext= LocalContext.current
+    val db = remember {
+        AppDatabase.getDatabase(
+            context = localContext,
+            passphrase = "Alfraganus2007".toByteArray()
+        )
+    }
+    val users by db.userDao().getAllUsers().collectAsState(emptyList())
+
+
     var dark by rememberSaveable { mutableStateOf(false) }
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -106,6 +119,7 @@ fun App() {
                     }
                 }
             ) { paddingValues ->
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -113,7 +127,11 @@ fun App() {
                 ) {
                     NavHost(
                         navController = navController,
-                        startDestination = Screen.Login
+                        startDestination = if (users.isEmpty()){
+                            Screen.Login
+                        }else{
+                            Screen.Home
+                        }
                     ) {
                         composable<Screen.Login> {
                             LoginScreen(
