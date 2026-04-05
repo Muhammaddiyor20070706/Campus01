@@ -83,95 +83,91 @@ fun App() {
     var loggedInUser by remember { 
         mutableStateOf<UserModel?>(null) 
     }
-
-    AppTheme(darkTheme = dark) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            Scaffold(
-                floatingActionButton = {
-                    // Only show FAB on Home screen
-                    val isHomeScreen = currentDestination?.route?.contains("Home") == true
-                    AnimatedVisibility(
-                        visible = isHomeScreen,
-                        enter = fadeIn() + scaleIn(),
-                        exit = fadeOut() + scaleOut()
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Scaffold(
+            floatingActionButton = {
+                // Only show FAB on Home screen
+                val isHomeScreen = currentDestination?.route?.contains("Home") == true
+                AnimatedVisibility(
+                    visible = isHomeScreen,
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut()
+                ) {
+                    ExtendedFloatingActionButton(
+                        onClick = { navController.navigate(Screen.Ariza) },
+                        containerColor = Color(0xFF13234F),
+                        contentColor = Color.White,
+                        shape = RoundedCornerShape(32.dp),
+                        modifier = Modifier.padding(bottom = 16.dp, end = 8.dp)
                     ) {
-                        ExtendedFloatingActionButton(
-                            onClick = { navController.navigate(Screen.Ariza) },
-                            containerColor = Color(0xFF13234F),
-                            contentColor = Color.White,
-                            shape = RoundedCornerShape(32.dp),
-                            modifier = Modifier.padding(bottom = 16.dp, end = 8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "New Request",
-                                fontWeight = FontWeight.Bold
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "New Request",
+                            fontWeight = FontWeight.Bold
+                        ) }
+                }
+            }
+        ) { paddingValues ->
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                NavHost(
+                    navController = navController,
+                    startDestination = if (users.isEmpty()){
+                        Screen.Login
+                    }else{
+                        Screen.Home
+                    }
+                ) {
+                    composable<Screen.Login> {
+                        LoginScreen(
+                            onLoginSuccess = { user ->
+                                loggedInUser = user
+                                navController.navigate(Screen.Home) {
+                                    popUpTo(Screen.Login) { inclusive = true }
+                                }
+                            }
+                        )
+                    }
+                    composable<Screen.Home> {
+                        loggedInUser?.let { user ->
+                            HomeScreen(
+                                user = user,
+                                onSettings = { navController.navigate(Screen.Parametrlar) },
+                                arizalarim = emptyList() // Should be fetched from DB/Firebase
                             )
                         }
                     }
-                }
-            ) { paddingValues ->
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                ) {
-                    NavHost(
-                        navController = navController,
-                        startDestination = if (users.isEmpty()){
-                            Screen.Login
-                        }else{
-                            Screen.Home
-                        }
-                    ) {
-                        composable<Screen.Login> {
-                            LoginScreen(
-                                onLoginSuccess = { user ->
-                                    loggedInUser = user
-                                    navController.navigate(Screen.Home) {
-                                        popUpTo(Screen.Login) { inclusive = true }
-                                    }
-                                }
-                            )
-                        }
-                        composable<Screen.Home> {
-                            loggedInUser?.let { user ->
-                                HomeScreen(
-                                    user = user,
-                                    onSettings = { navController.navigate(Screen.Parametrlar) },
-                                    arizalarim = emptyList() // Should be fetched from DB/Firebase
+                    composable<Screen.Ariza> {
+                        loggedInUser?.let { user ->
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                ArizaScreen(
+                                    User = user,
+                                    onBack = { navController.popBackStack() }
                                 )
                             }
                         }
-                        composable<Screen.Ariza> {
-                            loggedInUser?.let { user ->
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                    ArizaScreen(
-                                        User = user,
-                                        onBack = { navController.popBackStack() }
-                                    )
-                                }
-                            }
-                        }
-                        composable<Screen.LibsAriza> {
-                            LibsAriza()
-                        }
-                        composable<Screen.Parametrlar> {
-                            ParametrlarScreen(
-                                darktheme = { dark = it },
-                                checked = dark,
-                                onBack = { navController.popBackStack() }
-                            )
-                        }
+                    }
+                    composable<Screen.LibsAriza> {
+                        LibsAriza()
+                    }
+                    composable<Screen.Parametrlar> {
+                        ParametrlarScreen(
+                            darktheme = { dark = it },
+                            checked = dark,
+                            onBack = { navController.popBackStack() }
+                        )
                     }
                 }
             }
