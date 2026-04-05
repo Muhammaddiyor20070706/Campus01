@@ -151,6 +151,7 @@ fun App() {
                     }
                     composable<Screen.Ariza> {
                         loggedInUser?.let { user ->
+
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                                 ArizaScreen(
                                     User = user,
