@@ -53,9 +53,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
-    val roomDatabase = AppDatabase.getDatabase(context,
-        "campus_database".toByteArray()
-    )
+    val roomDatabase = AppDatabase.getDatabase(context)
     val userDao = roomDatabase.userDao()
 
     Box(

@@ -40,6 +40,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -67,8 +68,7 @@ fun App() {
     val localContext= LocalContext.current
     val db = remember {
         AppDatabase.getDatabase(
-            context = localContext,
-            passphrase = "Alfraganus2007".toByteArray()
+            context = localContext
         )
     }
     val users by db.userDao().getAllUsers().collectAsState(emptyList())
@@ -82,6 +82,12 @@ fun App() {
     // Shared user state
     var loggedInUser by remember { 
         mutableStateOf<UserModel?>(null) 
+    }
+
+    androidx.compose.runtime.LaunchedEffect(users) {
+        if (users.isNotEmpty() && loggedInUser == null) {
+            loggedInUser = users.first()
+        }
     }
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -144,8 +150,7 @@ fun App() {
                         loggedInUser?.let { user ->
                             HomeScreen(
                                 user = user,
-                                onSettings = { navController.navigate(Screen.Parametrlar) },
-                                arizalarim = emptyList() // Should be fetched from DB/Firebase
+                                onSettings = { navController.navigate(Screen.Parametrlar) }
                             )
                         }
                     }
@@ -164,11 +169,22 @@ fun App() {
                         LibsAriza()
                     }
                     composable<Screen.Parametrlar> {
-                        ParametrlarScreen(
-                            darktheme = { dark = it },
-                            checked = dark,
-                            onBack = { navController.popBackStack() }
-                        )
+                        loggedInUser?.let { user ->
+                            ParametrlarScreen(
+                                user = user,
+                                onBack = { navController.popBackStack() },
+                                onLogout = {
+                                    val scope = kotlinx.coroutines.MainScope()
+                                    scope.launch {
+                                        db.userDao().deleteUser(user)
+                                        loggedInUser = null
+                                        navController.navigate(Screen.Login) {
+                                            popUpTo(0)
+                                        }
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }

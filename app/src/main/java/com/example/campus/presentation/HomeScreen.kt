@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,6 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
 import com.example.campus.Data.ArizaModel
 import com.example.campus.Data.UserModel
 
@@ -39,36 +43,56 @@ private fun Preview() {
             password = "",
             AccesLevel = 3
         ),
-        {},
-        listOf(
-            ArizaModel(
-                userLogin = "",
-                Destination = "",
-                Reason = "",
-                Departure = "",
-                ReturnDate = "",
-                Contact = "",
-                Time = "",
-                state = "Approved"
-            )
-        )
+        {}
     )
 }
 @Composable
 fun HomeScreen(
     user: UserModel,
     onSettings: () -> Unit,
-    arizalarim: List<ArizaModel>
 ) {
     val darkBlue = Color(0xFF13234F)
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    var visible by rememberSaveable { mutableStateOf(false) }
+    var arizalarim by rememberSaveable { mutableStateOf<List<ArizaModel>>(emptyList()) }
+    
+    LaunchedEffect(user) {
         visible = true
+        val db = Firebase.firestore
+        val collection = db.collection("Ariza")
+        
+        val query = when (user.AccesLevel) {
+            1 -> collection.whereEqualTo("userLogin", user.Login)
+            2 -> collection.whereEqualTo("Qavat", user.Qavat)
+            3 -> collection
+            else -> collection.whereEqualTo("userLogin", user.Login)
+        }
+
+        query.addSnapshotListener { value, error ->
+            if (error != null) return@addSnapshotListener
+            if (value != null) {
+                val list = value.documents.mapNotNull { doc ->
+                    ArizaModel(
+                        id = 0,
+                        userLogin = doc.getString("Login") ?: "",
+                        Destination = doc.getString("Destination") ?: "",
+                        Reason = doc.getString("Reason") ?: "",
+                        Departure = doc.getString("Departure") ?: "",
+                        ReturnDate = doc.getString("ReturnDate") ?: "",
+                        Contact = doc.getString("Contact") ?: "",
+                        Time = doc.getString("Time") ?: "",
+                        state = doc.getString("state") ?: "pending"
+                    )
+                }
+                arizalarim = list
+            }
+        }
     }
     
-    val pendingCount = arizalarim.count { it.state == "pending" }
-    val approvedCount = arizalarim.count { it.state == "Approved" }
+    val pendingCount = arizalarim.count { it.state.lowercase() == "pending" }
+    val approvedCount = arizalarim.count { it.state.lowercase() == "approved" }
     val totalCount = arizalarim.size
+    var showAproveDialog by rememberSaveable { mutableStateOf(false) }
+
 
     Column(
         modifier = Modifier
@@ -184,13 +208,38 @@ fun HomeScreen(
                         title = ariza.Destination,
                         dateTime = "${ariza.Departure} • ${ariza.Time}",
                         status = ariza.state,
-                        statusColor = if (ariza.state == "Approved") Color(0xFF10B981) else Color(0xFFF59E0B),
+                        statusColor = when(ariza.state.lowercase()) {
+                            "approved" -> Color(0xFF10B981)
+                            "rejected" -> Color(0xFFEF4444)
+                            else -> Color(0xFFF59E0B)
+                        },
                         icon = Icons.Default.MeetingRoom,
                         hasTimeline = true,
                         departureDate = ariza.Departure,
-                        returnDate = ariza.ReturnDate
+                        returnDate = ariza.ReturnDate,
+                        message = "Reason: ${ariza.Reason}"
                     )
                 }
+            }
+            if (showAproveDialog){
+                Dialog(
+                    onDismissRequest = {
+                        showAproveDialog=!showAproveDialog
+                    },
+                    properties = androidx.compose.ui.window.DialogProperties(
+                        usePlatformDefaultWidth = false
+                    )
+                ) {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Button(onClick = {}) {
+                            Text("Cancel")
+                        }
+                        Button(onClick = {}) {
+                            Text("Approve")
+                        }
+                    }
+                }
+
             }
         }
     }

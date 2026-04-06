@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -14,19 +15,43 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.example.campus.Data.AppDatabase
+import com.example.campus.Data.UserModel
+import kotlinx.coroutines.launch
+
+@Preview
+@Composable
+private fun Preview() {
+    ParametrlarScreen(
+        user = UserModel("login", "Full Name", "Fakultet", "Guruh", "Qavat", "Xona", "pass", 1),
+        onBack = {},
+        onLogout = {}
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParametrlarScreen(
+    user: UserModel,
     onBack: () -> Unit,
-    darktheme: (Boolean) -> Unit,
-    checked: Boolean = false
+    onLogout: () -> Unit
 ) {
+    val context = LocalContext.current
     val darkBlue = Color(0xFF13234F)
+    val scope = rememberCoroutineScope()
+    
+    var showPasswordDialog by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
+    var newPassword by remember { mutableStateOf("") }
+
+    val db = AppDatabase.getDatabase(context)
 
     Scaffold(
         topBar = {
@@ -81,7 +106,7 @@ fun ParametrlarScreen(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Amir Karimov",
+                        text = user.FullName,
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif
@@ -89,7 +114,7 @@ fun ParametrlarScreen(
                         color = Color.White
                     )
                     Text(
-                        text = "STU-2024-001 • Room 204-B",
+                        text = user.Guruh,
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.7f),
                         fontFamily = FontFamily.Serif
@@ -118,24 +143,6 @@ fun ParametrlarScreen(
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
                     }
-
-                    item {
-                        SettingsItem(
-                            icon = Icons.Default.DarkMode,
-                            title = "Dark Mode",
-                            trailing = {
-                                Switch(
-                                    checked = checked,
-                                    onCheckedChange = { darktheme(it) },
-                                    colors = SwitchDefaults.colors(
-                                        checkedThumbColor = Color.White,
-                                        checkedTrackColor = darkBlue
-                                    )
-                                )
-                            }
-                        )
-                    }
-
                     item {
                         SettingsItem(
                             icon = Icons.Default.Notifications,
@@ -171,6 +178,9 @@ fun ParametrlarScreen(
 
                     item {
                         SettingsItem(
+                            onClick = {
+                                showPasswordDialog = true
+                            },
                             icon = Icons.Default.Lock,
                             title = "Change Password",
                             trailing = {
@@ -181,7 +191,10 @@ fun ParametrlarScreen(
 
                     item {
                         SettingsItem(
-                            icon = Icons.Default.Logout,
+                            onClick = {
+                                showLogoutDialog = true
+                            },
+                            icon = Icons.AutoMirrored.Filled.Logout,
                             title = "Logout",
                             titleColor = Color.Red,
                             iconColor = Color.Red,
@@ -192,10 +205,74 @@ fun ParametrlarScreen(
             }
         }
     }
+
+    if (showPasswordDialog) {
+        AlertDialog(
+            onDismissRequest = { showPasswordDialog = false },
+            title = { Text("Change Password") },
+            text = {
+                Column {
+                    Text("Enter your new password below:")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = newPassword,
+                        onValueChange = { newPassword = it },
+                        label = { Text("New Password") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (newPassword.isNotBlank()) {
+                            scope.launch {
+                                db.userDao().updateUser(user.copy(password = newPassword))
+                                showPasswordDialog = false
+                                newPassword = ""
+                            }
+                        }
+                    }
+                ) {
+                    Text("Change")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPasswordDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    if (showLogoutDialog) {
+        AlertDialog(
+            onDismissRequest = { showLogoutDialog = false },
+            title = { Text("Logout") },
+            text = { Text("Are you sure you want to log out?") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onLogout()
+                    }
+                ) {
+                    Text("Logout", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLogoutDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 }
 
 @Composable
 fun SettingsItem(
+    onClick:() -> Unit = {},
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
@@ -204,7 +281,7 @@ fun SettingsItem(
     trailing: @Composable () -> Unit
 ) {
     Surface(
-        onClick = { },
+        onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         color = Color(0xFFF1F5F9).copy(alpha = 0.5f),
         modifier = Modifier.fillMaxWidth()

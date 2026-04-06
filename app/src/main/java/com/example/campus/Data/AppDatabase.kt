@@ -13,18 +13,22 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun arizaDao(): ArizaDao
 
     companion object {
+        private const val PASSPHRASE = "Alfraganus2007"
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        fun getDatabase(context: Context, passphrase: ByteArray): AppDatabase {
+        fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                val factory = SupportFactory(passphrase)
+                SQLiteDatabase.loadLibs(context)
+                val factory = SupportFactory(PASSPHRASE.toByteArray())
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "campus_database"
                 )
                     .openHelperFactory(factory)
+                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance
