@@ -54,6 +54,10 @@ sealed interface Screen {
     data object Parametrlar : Screen
     @Serializable
     data object LibsAriza : Screen
+    @Serializable
+    data object Lessons : Screen
+    @Serializable
+    data object Status : Screen
 }
 
 @Preview
@@ -148,9 +152,52 @@ fun App() {
                         loggedInUser?.let { user ->
                             HomeScreen(
                                 user = user,
-                                onSettings = { navController.navigate(Screen.Parametrlar) }
+                                onSettings = { navController.navigate(Screen.Parametrlar) },
+                                onNavigateToAriza = { navController.navigate(Screen.Ariza) },
+                                onNavigateToLessons = { navController.navigate(Screen.Lessons) },
+                                onNavigateToStatus = { navController.navigate(Screen.Status) }
                             )
                         }
+                    }
+                    composable<Screen.Lessons> {
+                        LessonsScreen(
+                            onBack = { navController.popBackStack() },
+                            onNavigateToHome = {
+                                navController.navigate(Screen.Home) {
+                                    popUpTo(Screen.Home) { inclusive = true }
+                                }
+                            },
+                            onNavigateToStatus = {
+                                navController.navigate(Screen.Status) {
+                                    popUpTo(Screen.Home)
+                                }
+                            },
+                            onNavigateToProfile = {
+                                navController.navigate(Screen.Parametrlar) {
+                                    popUpTo(Screen.Home)
+                                }
+                            }
+                        )
+                    }
+                    composable<Screen.Status> {
+                        StatusScreen(
+                            onBack = { navController.popBackStack() },
+                            onNavigateToHome = {
+                                navController.navigate(Screen.Home) {
+                                    popUpTo(Screen.Home) { inclusive = true }
+                                }
+                            },
+                            onNavigateToLessons = {
+                                navController.navigate(Screen.Lessons) {
+                                    popUpTo(Screen.Home)
+                                }
+                            },
+                            onNavigateToProfile = {
+                                navController.navigate(Screen.Parametrlar) {
+                                    popUpTo(Screen.Home)
+                                }
+                            }
+                        )
                     }
                     composable<Screen.Ariza> {
                         loggedInUser?.let { user ->
@@ -179,6 +226,21 @@ fun App() {
                                         navController.navigate(Screen.Login) {
                                             popUpTo(0)
                                         }
+                                    }
+                                },
+                                onNavigateToHome = {
+                                    navController.navigate(Screen.Home) {
+                                        popUpTo(Screen.Home) { inclusive = true }
+                                    }
+                                },
+                                onNavigateToLessons = {
+                                    navController.navigate(Screen.Lessons) {
+                                        popUpTo(Screen.Home)
+                                    }
+                                },
+                                onNavigateToStatus = {
+                                    navController.navigate(Screen.Status) {
+                                        popUpTo(Screen.Home)
                                     }
                                 }
                             )

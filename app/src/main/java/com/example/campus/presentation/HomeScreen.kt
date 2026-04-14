@@ -4,13 +4,22 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import com.example.campus.R
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -50,359 +59,334 @@ private fun Preview() {
 fun HomeScreen(
     user: UserModel,
     onSettings: () -> Unit,
+    onNavigateToAriza: () -> Unit = {},
+    onNavigateToLessons: () -> Unit = {},
+    onNavigateToStatus: () -> Unit = {}
 ) {
-    val darkBlue = Color(0xFF13234F)
+    val lightGray = Color(0xFFF8FAFC)
+    val primaryBlue = Color(0xFF003D95)
+    val accentTeal = Color(0xFF2DD4BF)
+    
     var visible by rememberSaveable { mutableStateOf(false) }
-    var arizalarim by rememberSaveable { mutableStateOf<List<ArizaModel>>(emptyList()) }
     
     LaunchedEffect(user) {
         visible = true
-        val db = Firebase.firestore
-        val collection = db.collection("Ariza")
-        
-        val query = when (user.AccesLevel) {
-            1 -> collection.whereEqualTo("userLogin", user.Login)
-            2 -> collection.whereEqualTo("Qavat", user.Qavat)
-            3 -> collection
-            else -> collection.whereEqualTo("userLogin", user.Login)
-        }
+    }
 
-        query.addSnapshotListener { value, error ->
-            if (error != null) return@addSnapshotListener
-            if (value != null) {
-                val list = value.documents.mapNotNull { doc ->
-                    ArizaModel(
-                        id = 0,
-                        userLogin = doc.getString("Login") ?: "",
-                        Destination = doc.getString("Destination") ?: "",
-                        Reason = doc.getString("Reason") ?: "",
-                        Departure = doc.getString("Departure") ?: "",
-                        ReturnDate = doc.getString("ReturnDate") ?: "",
-                        Contact = doc.getString("Contact") ?: "",
-                        Time = doc.getString("Time") ?: "",
-                        state = doc.getString("state") ?: "pending"
+    Scaffold(
+        containerColor = lightGray,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(R.drawable.photo_2026_03_07_23_31_02), // User avatar
+                            contentDescription = "Avatar",
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, Color.LightGray, CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = "Scholar Flow",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = primaryBlue
+                            )
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { /* Notifications */ }) {
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = "Notifications",
+                            tint = primaryBlue
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+            )
+        },
+        bottomBar = {
+            NavigationBar(
+                containerColor = Color.White,
+                tonalElevation = 8.dp
+            ) {
+                NavigationBarItem(
+                    selected = true,
+                    onClick = { },
+                    icon = { Icon(Icons.Default.Home, null) },
+                    label = { Text("HOME") },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = Color.White,
+                        selectedTextColor = primaryBlue,
+                        indicatorColor = primaryBlue
                     )
-                }
-                arizalarim = list
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToLessons,
+                    icon = { Icon(Icons.Default.CalendarToday, null) },
+                    label = { Text("SCHEDULE") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = { },
+                    icon = { Icon(Icons.Default.School, null) },
+                    label = { Text("LIBRARY") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = onNavigateToStatus,
+                    icon = { Icon(Icons.Default.TrackChanges, null) },
+                    label = { Text("STATUS") }
+                )
+                NavigationBarItem(
+                    selected = false,
+                    onClick = { },
+                    icon = { Icon(Icons.Default.Person, null) },
+                    label = { Text("PROFILE") }
+                )
+            }
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onNavigateToAriza,
+                containerColor = primaryBlue,
+                contentColor = Color.White,
+                shape = CircleShape
+            ) {
+                Icon(Icons.Default.Add, "Add Request")
             }
         }
-    }
-    
-    val pendingCount = arizalarim.count { it.state.lowercase() == "pending" }
-    val approvedCount = arizalarim.count { it.state.lowercase() == "approved" }
-    val totalCount = arizalarim.size
-    var showAproveDialog by rememberSaveable { mutableStateOf(false) }
-
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(darkBlue)
-    ) {
-        //TOP SECTION
-        AnimatedVisibility(
-            visible = visible,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { -it / 2 })
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 24.dp, vertical = 32.dp)
-                    .fillMaxWidth()
-            ) {
-                // Greeting and Profile Row
-                Row(
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "XUSH KELIBSIZ, ${user.FullName.split(" ").firstOrNull()?.uppercase() ?: "USER"}",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Gray,
+                        letterSpacing = 1.sp
+                    )
+                )
+                Text(
+                    text = buildAnnotatedString {
+                        append("Sizning Akademik\n")
+                        withStyle(style = SpanStyle(color = primaryBlue, fontStyle = FontStyle.Italic)) {
+                            append("Atelyeingiz")
+                        }
+                    },
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.Black,
+                        fontSize = 32.sp
+                    )
+                )
+            }
+
+            // Next Lesson Card
+            item {
+                Card(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    shape = RoundedCornerShape(32.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column {
-                        Text(
-                            text = "Good day,",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color.White.copy(alpha = 0.7f),
-                            fontFamily = FontFamily.Serif
-                        )
-                        Text(
-                            text = user.FullName,
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 28.sp
-                            ),
-                            color = Color.White,
-                            fontFamily = FontFamily.Serif
-                        )
-                    }
-
-                    // Settings Icon
-                    Surface(
-                        modifier = Modifier.size(44.dp),
-                        shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.15f)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            IconButton (
-                                onClick = onSettings
-                            ){
-                                Icon(imageVector = Icons.Default.Settings,
-                                    contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.8f),
-                                    modifier = Modifier.size(20.dp)
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(accentTeal.copy(alpha = 0.2f))
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    "NAVBATDAGI DARS",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = accentTeal
+                                    )
                                 )
                             }
-
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                "Algorithm Design & Analysis",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                "Professor Abdullayev F.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.AccessTime, null, tint = primaryBlue, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("14:30 - 16:00", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+                                Spacer(modifier = Modifier.width(20.dp))
+                                Icon(Icons.Default.DoorSliding, null, tint = primaryBlue, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Room 402-B", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+                            }
+                        }
+                        // Placeholder for the illustration/image part of the card
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp)
+                                .background(Color(0xFF2D4F4F)) // Dark teal-ish from image
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("CAMPUS", color = Color.White.copy(alpha = 0.2f), style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold))
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Room and ID info
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "🏠 Room ${user.Qavat} ${user.Xona} • ${user.Guruh}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontFamily = FontFamily.Serif
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Statistics Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    StatCard(totalCount.toString(), "Total", Modifier.weight(1f))
-                    StatCard(pendingCount.toString(), "Pending", Modifier.weight(1f), textColor = Color(0xFFFBBF24))
-                    StatCard(approvedCount.toString(), "Approved", Modifier.weight(1f), textColor = Color(0xFF34D399))
-                }
             }
-        }
 
-        // --- BOTTOM SECTION (White Content Area) ---
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = Color.White,
-            shape = RoundedCornerShape(32.dp, 32.dp, 0.dp, 0.dp) // Updated to correct parameter usage
-        ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 32.dp, start = 24.dp, end = 24.dp, bottom = 100.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                item {
-                    Text(
-                        text = "My Requests",
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif
-                        ),
-                        color = darkBlue
-                    )
-                }
-
-                items(arizalarim.size) { index ->
-                    val ariza = arizalarim[index]
-                    RequestListItem(
-                        title = ariza.Destination,
-                        dateTime = "${ariza.Departure} • ${ariza.Time}",
-                        status = ariza.state,
-                        statusColor = when(ariza.state.lowercase()) {
-                            "approved" -> Color(0xFF10B981)
-                            "rejected" -> Color(0xFFEF4444)
-                            else -> Color(0xFFF59E0B)
-                        },
-                        icon = Icons.Default.MeetingRoom,
-                        hasTimeline = true,
-                        departureDate = ariza.Departure,
-                        returnDate = ariza.ReturnDate,
-                        message = "Reason: ${ariza.Reason}"
-                    )
-                }
-            }
-            if (showAproveDialog){
-                Dialog(
-                    onDismissRequest = {
-                        showAproveDialog=!showAproveDialog
-                    },
-                    properties = androidx.compose.ui.window.DialogProperties(
-                        usePlatformDefaultWidth = false
-                    )
-                ) {
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Button(onClick = {}) {
-                            Text("Cancel")
-                        }
-                        Button(onClick = {}) {
-                            Text("Approve")
-                        }
-                    }
-                }
-
-            }
-        }
-    }
-}
-
-@Composable
-fun StatCard(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-    textColor: Color = Color.White
-) {
-    Surface(
-        modifier = modifier.height(90.dp),
-        color = Color(0xFF2D3B64),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = textColor
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = Color.White.copy(alpha = 0.6f)
-            )
-        }
-    }
-}
-
-@Composable
-fun RequestListItem(
-    title: String,
-    dateTime: String,
-    status: String,
-    statusColor: Color,
-    icon: ImageVector,
-    hasTimeline: Boolean = false,
-    message: String? = null,
-    departureDate: String = "",
-    returnDate: String = ""
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Icon Container
-                Surface(
-                    modifier = Modifier.size(48.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color(0xFFF1F5F9)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = Color(0xFF94A3B8),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFF13234F)
-                    )
-                    Text(
-                        text = dateTime,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
-                }
-
-                // Status Badge
-                Surface(
-                    color = statusColor.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(20.dp)
+            // Yangi Ariza (Request) Card
+            item {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onNavigateToAriza() },
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = primaryBlue)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(20.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = if (status == "Pending") Icons.Default.HourglassEmpty else Icons.Default.Check,
-                            contentDescription = null,
-                            tint = statusColor,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = status,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = statusColor
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.Description, null, tint = Color.White)
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Yangi ariza", color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Text("Akademik ma'lumotnoma va boshqalar", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White)
                     }
                 }
             }
 
-            if (hasTimeline) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 16.dp),
-                    color = Color(0xFFF1F5F9)
-                )
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Departure",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.Gray
-                        )
-                        Text(
-                            text = departureDate,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Return",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.Gray
-                        )
-                        Text(
-                            text = returnDate,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
-                        )
-                    }
+            // Grid Menu
+            item {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    MenuCard("Yo'qlama", "DAVOMAT TEKSHIRUVI", Icons.Default.PersonCheck, Color(0xFF2DD4BF), Modifier.weight(1f))
+                    MenuCard("Campus Library", "RAQAMLI RESURSLAR", Icons.Default.LibraryBooks, Color(0xFF6366F1), Modifier.weight(1f))
+                }
+            }
+            item {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    MenuCard("Online Lessons", "MASOFAVIY TA'LIM", Icons.Default.ChatBubble, Color(0xFFF87171), Modifier.weight(1f).clickable { onNavigateToLessons() })
+                    MenuCard("Statistika", "O'ZLASHTIRISH KO'RSATKICHI", Icons.Default.TrackChanges, Color(0xFF818CF8), Modifier.weight(1f))
                 }
             }
 
-            if (message != null) {
-                Spacer(modifier = Modifier.height(16.dp))
-                Surface(
+            // GPA Card
+            item {
+                Card(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFF0FDF4),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(32.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
-                    Text(
-                        text = message,
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontStyle = FontStyle.Italic,
-                            color = Color(0xFF166534)
+                    Column(modifier = Modifier.padding(24.dp)) {
+                        Text(
+                            "AKADEMIK O'ZLASHTIRISH",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = primaryBlue,
+                                letterSpacing = 1.sp
+                            )
                         )
-                    )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text("4.8", style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold, fontSize = 48.sp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text("Joriy GPA ko'rsatkichi", style = MaterialTheme.typography.bodyMedium, color = Color.Gray, modifier = Modifier.padding(bottom = 8.dp))
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFFF1F5F9))
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(0.85f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(primaryBlue)
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Semestr yakuni: 85%", color = Color.White, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                            }
+                            Icon(
+                                Icons.Default.Stars,
+                                null,
+                                tint = accentTeal,
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .padding(end = 12.dp)
+                            )
+                        }
+                    }
                 }
             }
+            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
     }
 }
+
+@Composable
+fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier.height(160.dp),
+        shape = RoundedCornerShape(32.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp).fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = color, modifier = Modifier.size(28.dp))
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.Black)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+        }
+    }
+}
+
+
