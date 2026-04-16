@@ -8,8 +8,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -55,6 +59,7 @@ private fun Preview() {
         {}
     )
 }
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     user: UserModel,
@@ -290,8 +295,20 @@ fun HomeScreen(
             // Grid Menu
             item {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    MenuCard("Yo'qlama", "DAVOMAT TEKSHIRUVI", Icons.Default.PersonCheck, Color(0xFF2DD4BF), Modifier.weight(1f))
-                    MenuCard("Campus Library", "RAQAMLI RESURSLAR", Icons.Default.LibraryBooks, Color(0xFF6366F1), Modifier.weight(1f))
+                    MenuCard(
+                        title = "Yo'qlama",
+                        subtitle = "DAVOMAT TEKSHIRUVI",
+                        icon = Icons.Default.Security,
+                        color = Color(0xFF2DD4BF),
+                        modifier = Modifier.weight(1f)
+                    )
+                    MenuCard(
+                        title = "Campus Library",
+                        subtitle = "RAQAMLI RESURSLAR",
+                        icon = Icons.Default.LibraryBooks,
+                        color = Color(0xFF6366F1),
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
             item {
