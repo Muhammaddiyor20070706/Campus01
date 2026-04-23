@@ -24,6 +24,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.example.campus.presentation.App
+import com.example.campus.presentation.AppTheme
 import com.example.campus.ui.theme.CampusTheme
 
 class MainActivity : ComponentActivity() {
@@ -32,17 +33,20 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var showSplash by rememberSaveable { mutableStateOf(true) }
-
-            CampusTheme {
-                if (showSplash) {
-                    VideoSplashScreen(onVideoFinished = {
-                        showSplash = false
-                    })
-                } else {
-                    App()
+            AppTheme() {
+                var showSplash by rememberSaveable { mutableStateOf(true) }
+                CampusTheme {
+                    if (showSplash) {
+                        VideoSplashScreen(onVideoFinished = {
+                            showSplash = false
+                        })
+                    } else {
+                        App()
+                    }
                 }
+
             }
+
         }
     }
 }
