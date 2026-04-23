@@ -37,7 +37,16 @@ import kotlinx.coroutines.launch
 @Composable
 private fun Preview() {
     ParametrlarScreen(
-        user = UserModel("login", "Asilbek Ergashev", "Fakultet", "Guruh", "Qavat", "Xona", "pass", 1),
+        user = UserModel(
+            "login",
+            "Asilbek Ergashev",
+            "Fakultet",
+            "Guruh",
+            "Qavat",
+            "Xona",
+            "pass",
+            1
+        ),
         onBack = {},
         onLogout = {}
     )
@@ -236,8 +245,18 @@ fun ParametrlarScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                AcademicStat("CURRENT GPA", "4.8", primaryBlue, Modifier.weight(1f))
-                                AcademicStat("CREDITS EARNED", "92", Color(0xFF14B8A6), Modifier.weight(1f))
+                                AcademicStat(
+                                    "CURRENT GPA",
+                                    "4.8",
+                                    primaryBlue,
+                                    Modifier.weight(1f)
+                                )
+                                AcademicStat(
+                                    "CREDITS EARNED",
+                                    "92",
+                                    Color(0xFF14B8A6),
+                                    Modifier.weight(1f)
+                                )
                             }
                         }
                     }
@@ -254,9 +273,24 @@ fun ParametrlarScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
-                        ProfileSettingItem(Icons.Default.Person, "Edit Profile", Color(0xFFE0E7FF), primaryBlue)
-                        ProfileSettingItem(Icons.Default.Notifications, "Notification Preferences", Color(0xFFE0E7FF), primaryBlue)
-                        ProfileSettingItem(Icons.Default.Security, "Privacy & Security", Color(0xFFE0E7FF), primaryBlue)
+                        ProfileSettingItem(
+                            Icons.Default.Person,
+                            "Edit Profile",
+                            Color(0xFFE0E7FF),
+                            primaryBlue
+                        )
+                        ProfileSettingItem(
+                            Icons.Default.Notifications,
+                            "Notification Preferences",
+                            Color(0xFFE0E7FF),
+                            primaryBlue
+                        )
+                        ProfileSettingItem(
+                            Icons.Default.Security,
+                            "Privacy & Security",
+                            Color(0xFFE0E7FF),
+                            primaryBlue
+                        )
                     }
                 }
             }
@@ -271,9 +305,26 @@ fun ParametrlarScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
-                        ProfileSettingItem(Icons.Default.Description, "University Documents", Color(0xFFF1F5F9), Color.Black, hasExternalIcon = true)
-                        ProfileSettingItem(Icons.Default.MenuBook, "Student Handbook", Color(0xFFF1F5F9), Color.Black, hasExternalIcon = true)
-                        ProfileSettingItem(Icons.Default.Help, "Contact Support", Color(0xFFF1F5F9), Color.Black)
+                        ProfileSettingItem(
+                            Icons.Default.Description,
+                            "University Documents",
+                            Color(0xFFF1F5F9),
+                            Color.Black,
+                            hasExternalIcon = true
+                        )
+                        ProfileSettingItem(
+                            Icons.Default.MenuBook,
+                            "Student Handbook",
+                            Color(0xFFF1F5F9),
+                            Color.Black,
+                            hasExternalIcon = true
+                        )
+                        ProfileSettingItem(
+                            Icons.Default.Help,
+                            "Contact Support",
+                            Color(0xFFF1F5F9),
+                            Color.Black
+                        )
                     }
                 }
             }
@@ -284,11 +335,21 @@ fun ParametrlarScreen(
                     onClick = { showLogoutDialog = true },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(28.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE2E8F0), contentColor = Color.Black)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE2E8F0),
+                        contentColor = Color.Black
+                    )
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, null, modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.AutoMirrored.Filled.Logout,
+                        null,
+                        modifier = Modifier.size(20.dp)
+                    )
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text("Logout", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                    Text(
+                        "Logout",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
                 }
                 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -369,7 +430,12 @@ fun ParametrlarScreen(
 }
 
 @Composable
-fun AcademicStat(label: String, value: String, valueColor: Color, modifier: Modifier = Modifier) {
+fun AcademicStat(
+    label: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
+) {
     Surface(
         modifier = modifier.height(80.dp),
         color = Color(0xFFF1F5F9).copy(alpha = 0.5f),
@@ -379,8 +445,17 @@ fun AcademicStat(label: String, value: String, valueColor: Color, modifier: Modi
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray, fontSize = 8.sp)
-            Text(value, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold), color = valueColor)
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.Gray,
+                fontSize = 8.sp
+            )
+            Text(
+                value,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                color = valueColor
+            )
         }
     }
 }
@@ -399,7 +474,13 @@ fun SectionHeader(title: String) {
 }
 
 @Composable
-fun ProfileSettingItem(icon: ImageVector, title: String, iconBg: Color, iconColor: Color, hasExternalIcon: Boolean = false) {
+fun ProfileSettingItem(
+    icon: ImageVector,
+    title: String,
+    iconBg: Color,
+    iconColor: Color,
+    hasExternalIcon: Boolean = false
+) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -410,11 +491,21 @@ fun ProfileSettingItem(icon: ImageVector, title: String, iconBg: Color, iconColo
             color = iconBg
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = iconColor, modifier = Modifier.size(20.dp))
+                Icon(
+                    icon,
+                    null,
+                    tint = iconColor,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
         Spacer(modifier = Modifier.width(16.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = Color.Black, modifier = Modifier.weight(1f))
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = Color.Black,
+            modifier = Modifier.weight(1f)
+        )
         Icon(
             imageVector = if (hasExternalIcon) Icons.Default.OpenInNew else Icons.Default.ChevronRight,
             contentDescription = null,
