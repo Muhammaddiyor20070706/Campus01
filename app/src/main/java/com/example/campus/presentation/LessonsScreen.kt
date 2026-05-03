@@ -1,5 +1,6 @@
 package com.example.campus.presentation
 
+import android.R.attr.padding
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,363 +37,344 @@ fun LessonsScreen(
     val primaryBlue = Color(0xFF003D95)
     val accentTeal = Color(0xFF2DD4BF)
     val cardBg = Color.White
-
-    Scaffold(
-        containerColor = lightGray,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Image(
-                            painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
-                            contentDescription = "Avatar",
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, Color.LightGray, CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Scholar Flow",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = primaryBlue
-                            )
-                        )
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { }) {
-                        Icon(
-                            imageVector = Icons.Default.Notifications,
-                            contentDescription = "Notifications",
-                            tint = primaryBlue
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                "LIVE NOW",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue,
+                    letterSpacing = 1.sp
+                )
             )
-        },
-        bottomBar = {
-            NavigationBar(
-                containerColor = Color.White,
-                tonalElevation = 8.dp
-            ) {
-                NavigationBarItem(
-                    selected = false,
-                    onClick = onNavigateToHome,
-                    icon = { Icon(Icons.Default.GridView, null) },
-                    label = { Text("HOME") }
+            Text(
+                "Scheduled\nSessions",
+                style = MaterialTheme.typography.headlineLarge.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue,
+                    lineHeight = 36.sp
                 )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = { },
-                    icon = { Icon(Icons.Default.School, null) },
-                    label = { Text("COURSES") }
-                )
-                NavigationBarItem(
-                    selected = true,
-                    onClick = { },
-                    icon = { Icon(Icons.Default.CalendarToday, null) },
-                    label = { Text("SCHEDULE") },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Color.White,
-                        selectedTextColor = primaryBlue,
-                        indicatorColor = primaryBlue
-                    )
-                )
-                NavigationBarItem(
-                    selected = false,
-                    onClick = onNavigateToProfile,
-                    icon = { Icon(Icons.Default.Person, null) },
-                    label = { Text("PROFILE") }
-                )
-            }
+            )
         }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            item {
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    "LIVE NOW",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = primaryBlue,
-                        letterSpacing = 1.sp
-                    )
-                )
-                Text(
-                    "Scheduled\nSessions",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = primaryBlue,
-                        lineHeight = 36.sp
-                    )
-                )
-            }
-
-            // Active Meeting Card
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = cardBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Add, contentDescription = null, tint = Color.Red, modifier = Modifier.size(14.dp))
-                            Text(
-                                " ACTIVE MEETING",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.Red
-                                )
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            "Advanced Quantum Mechanics: Particle Duality",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+        // Active Meeting Card
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Default.Add,
+                            contentDescription = null,
+                            tint = Color.Red,
+                            modifier = Modifier.size(14.dp)
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Join Dr. Aria Thorne for the third lecture in the series focusing on wave-particle interactions and probability density functions.",
-                            style = MaterialTheme.typography.bodyMedium,
+                            " ACTIVE MEETING",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Red
+                            )
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        "Advanced Quantum Mechanics: Particle Duality",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Join Dr. Aria Thorne for the third lecture in the series focusing on wave-particle interactions and probability density functions.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Participants avatars placeholder
+                        Box(
+                            modifier = Modifier.size(32.dp).clip(CircleShape)
+                                .background(Color.DarkGray)
+                        )
+                        Spacer(modifier = Modifier.width((-8).dp))
+                        Box(
+                            modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.Gray)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("+42", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Participants are waiting",
+                            style = MaterialTheme.typography.labelSmall,
                             color = Color.Gray
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Participants avatars placeholder
-                            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.DarkGray))
-                            Spacer(modifier = Modifier.width((-8).dp))
-                            Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color.Gray))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("+42", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Participants are waiting", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                        }
-                        
-                        Spacer(modifier = Modifier.height(20.dp))
-                        
-                        Button(
-                            onClick = { },
-                            modifier = Modifier.fillMaxWidth().height(56.dp),
-                            shape = RoundedCornerShape(28.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
-                        ) {
-                            Icon(Icons.Default.Videocam, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Join Live Lesson", fontWeight = FontWeight.Bold)
-                        }
-                        
-                        Spacer(modifier = Modifier.height(20.dp))
-                        
-                        // Thumbnail Placeholder
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(160.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(Color.DarkGray)
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                                alpha = 0.5f
-                            )
-                        }
                     }
-                }
-            }
 
-            // Upcoming Today
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = cardBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Upcoming Today", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                            Icon(Icons.Default.CalendarToday, null, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        
-                        UpcomingItem("10:00 PM - 11:30 PM", "Digital Ethics & Data Sovereignty", "Prof. Marcus Chen")
-                        UpcomingItem("12:15 PM - 01:45 PM", "Behavioral Economics Laboratory", "Dr. Sarah Jenkins")
-                        UpcomingItem("03:00 PM - 04:30 PM", "Weekly Office Hours", "Open Session")
-                        
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE2E8F0), contentColor = primaryBlue)
-                        ) {
-                            Text("View Full Schedule", fontWeight = FontWeight.Bold)
-                        }
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Button(
+                        onClick = { },
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
+                    ) {
+                        Icon(Icons.Default.Videocam, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Join Live Lesson", fontWeight = FontWeight.Bold)
                     }
-                }
-            }
 
-            item {
-                Text(
-                    "ARCHIVE",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = primaryBlue,
-                        letterSpacing = 1.sp
-                    )
-                )
-                Text(
-                    "Recorded & Materials",
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black
-                    )
-                )
-            }
+                    Spacer(modifier = Modifier.height(20.dp))
 
-            // Recent Recorded Card
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.Black)
-                ) {
-                    Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                    // Thumbnail Placeholder
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(160.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(Color.DarkGray)
+                    ) {
                         Image(
                             painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
-                            alpha = 0.6f
+                            alpha = 0.5f
                         )
-                        Column(
-                            modifier = Modifier.fillMaxSize().padding(20.dp),
-                            verticalArrangement = Arrangement.Bottom
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(primaryBlue).padding(horizontal = 8.dp, vertical = 2.dp)
-                                ) {
-                                    Text("RECENT", color = Color.White, style = MaterialTheme.typography.labelSmall)
-                                }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Recorded 2 days ago", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                "Sustainable Urban Planning: Vertical Forests",
-                                color = Color.White,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                LinearProgressIndicator(
-                                    progress = { 0.72f },
-                                    modifier = Modifier.weight(1f).height(4.dp).clip(CircleShape),
-                                    color = accentTeal,
-                                    trackColor = Color.White.copy(alpha = 0.3f)
-                                )
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Text("72% Completed", color = Color.White, style = MaterialTheme.typography.labelSmall)
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Button(
-                                    onClick = { },
-                                    modifier = Modifier.height(36.dp),
-                                    shape = RoundedCornerShape(18.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black),
-                                    contentPadding = PaddingValues(horizontal = 12.dp)
-                                ) {
-                                    Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
-                                    Text("Resume", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
-                                }
-                            }
-                        }
                     }
                 }
             }
-
-            // Material Items
-            item {
-                MaterialItem(Icons.Default.Description, "Lecture Notes: Q3 Intro", "PDF • 4.2 MB")
-            }
-            item {
-                MaterialItem(Icons.Default.TableChart, "Dataset: Urban Heat Maps", "XLSX • 12.5 MB")
-            }
-
-            // Semester Progress Card
-            item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF2DD4BF).copy(alpha = 0.8f))
-                ) {
+        }
+        // Upcoming Today
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBg),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Row(
-                        modifier = Modifier.padding(24.dp).fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text("Semester\nProgress", color = primaryBlue, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text("12/15", color = primaryBlue, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold))
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Lessons\nWatched", color = primaryBlue.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                        Text(
+                            "Upcoming Today",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Icon(Icons.Default.CalendarToday, null, modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    UpcomingItem(
+                        "10:00 PM - 11:30 PM",
+                        "Digital Ethics & Data Sovereignty",
+                        "Prof. Marcus Chen"
+                    )
+                    UpcomingItem(
+                        "12:15 PM - 01:45 PM",
+                        "Behavioral Economics Laboratory",
+                        "Dr. Sarah Jenkins"
+                    )
+                    UpcomingItem("03:00 PM - 04:30 PM", "Weekly Office Hours", "Open Session")
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = { },
+                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFE2E8F0),
+                            contentColor = primaryBlue
+                        )
+                    ) {
+                        Text("View Full Schedule", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                "ARCHIVE",
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = primaryBlue,
+                    letterSpacing = 1.sp
+                )
+            )
+            Text(
+                "Recorded & Materials",
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black
+                )
+            )
+        }
+        // Recent Recorded Card
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Black)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                    Image(
+                        painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        alpha = 0.6f
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(20.dp),
+                        verticalArrangement = Arrangement.Bottom
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier.clip(RoundedCornerShape(4.dp))
+                                    .background(primaryBlue)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    "RECENT",
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
                             }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                "Recorded 2 days ago",
+                                color = Color.White.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelSmall
+                            )
                         }
-                        Box(contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(
-                                progress = { 0.8f },
-                                modifier = Modifier.size(80.dp),
-                                color = primaryBlue,
-                                strokeWidth = 8.dp,
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            "Sustainable Urban Planning: Vertical Forests",
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            LinearProgressIndicator(
+                                progress = { 0.72f },
+                                modifier = Modifier.weight(1f).height(4.dp).clip(CircleShape),
+                                color = accentTeal,
                                 trackColor = Color.White.copy(alpha = 0.3f)
                             )
-                            Text("80%", color = primaryBlue, fontWeight = FontWeight.Bold)
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(
+                                "72% Completed",
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Button(
+                                onClick = { },
+                                modifier = Modifier.height(36.dp),
+                                shape = RoundedCornerShape(18.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color.White,
+                                    contentColor = Color.Black
+                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp)
+                            ) {
+                                Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
+                                Text(
+                                    "Resume",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                                )
+                            }
                         }
                     }
                 }
             }
-
-            item {
-                Text("Past Sessions Archive", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-            }
-
-            // Archive items
-            item {
-                ArchiveItem("Macroeconomic Structures and Global Flow", "OCTOBER 24 • 1H 20M")
-            }
-            item {
-                ArchiveItem("Introduction to Topological Data Analysis", "OCTOBER 22 • 58M")
-            }
-            item {
-                ArchiveItem("Ethics of AI in Modern Research", "OCTOBER 19 • 2H 05M")
-            }
-
-            item { Spacer(modifier = Modifier.height(100.dp)) }
         }
+
+        // Material Items
+        item {
+            MaterialItem(Icons.Default.Description, "Lecture Notes: Q3 Intro", "PDF • 4.2 MB")
+        }
+        item {
+            MaterialItem(Icons.Default.TableChart, "Dataset: Urban Heat Maps", "XLSX • 12.5 MB")
+        }
+
+        // Semester Progress Card
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(32.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF2DD4BF).copy(alpha = 0.8f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(24.dp).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            "Semester\nProgress",
+                            color = primaryBlue,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Text(
+                                "12/15",
+                                color = primaryBlue,
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                "Lessons\nWatched",
+                                color = primaryBlue.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                    Box(contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            progress = { 0.8f },
+                            modifier = Modifier.size(80.dp),
+                            color = primaryBlue,
+                            strokeWidth = 8.dp,
+                            trackColor = Color.White.copy(alpha = 0.3f)
+                        )
+                        Text("80%", color = primaryBlue, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        item {
+            Text(
+                "Past Sessions Archive",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+        }
+        // Archive items
+        item {
+            ArchiveItem("Macroeconomic Structures and Global Flow", "OCTOBER 24 • 1H 20M")
+        }
+        item {
+            ArchiveItem("Introduction to Topological Data Analysis", "OCTOBER 22 • 58M")
+        }
+        item {
+            ArchiveItem("Ethics of AI in Modern Research", "OCTOBER 19 • 2H 05M")
+        }
+
+        item { Spacer(modifier = Modifier.height(100.dp)) }
     }
 }
+
 
 @Composable
 fun UpcomingItem(time: String, title: String, professor: String) {
