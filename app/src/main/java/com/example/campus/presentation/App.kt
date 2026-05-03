@@ -14,14 +14,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,6 +46,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
+import com.example.campus.R
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -66,6 +75,7 @@ private fun Preview() {
     App()
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {
     val localContext= LocalContext.current
@@ -86,7 +96,7 @@ fun App() {
         mutableStateOf<UserModel?>(null) 
     }
 
-    androidx.compose.runtime.LaunchedEffect(users) {
+    LaunchedEffect(users) {
         if (users.isNotEmpty() && loggedInUser == null) {
             loggedInUser = users.first()
         }
@@ -96,6 +106,33 @@ fun App() {
         color = MaterialTheme.colorScheme.background
     ) {
         Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text("Schooler flow")
+                    },
+                    modifier = Modifier,
+                    navigationIcon = {
+                        Icon(
+                            painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                            null
+                        )
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = {}//handle account
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                null
+                            )
+                        }
+                    },
+                    expandedHeight = TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
+                    windowInsets = TopAppBarDefaults.windowInsets,
+                    scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+                )
+            },
             floatingActionButton = {
                 // Only show FAB on Home screen
                 val isHomeScreen = currentDestination?.route?.contains("Home") == true
@@ -219,7 +256,7 @@ fun App() {
                                 user = user,
                                 onBack = { navController.popBackStack() },
                                 onLogout = {
-                                    val scope = kotlinx.coroutines.MainScope()
+                                    val scope = MainScope()
                                     scope.launch {
                                         db.userDao().deleteUser(user)
                                         loggedInUser = null
