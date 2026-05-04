@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -34,6 +35,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -107,31 +109,36 @@ fun App() {
     ) {
         Scaffold(
             topBar = {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text("Schooler flow")
-                    },
-                    modifier = Modifier,
-                    navigationIcon = {
-                        Icon(
-                            painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
-                            null
-                        )
-                    },
-                    actions = {
-                        IconButton(
-                            onClick = {}//handle account
-                        ) {
+                if(currentDestination?.route==""){
+                    CenterAlignedTopAppBar(
+                        title = {
+                            Text("Schooler flow")
+                        },
+                        modifier = Modifier,
+                        navigationIcon = {
                             Icon(
-                                imageVector = Icons.Default.AccountCircle,
-                                null
+                                painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                                null,
+                                modifier = Modifier.size(45.dp)
+                                    .clip(CircleShape)
                             )
-                        }
-                    },
-                    expandedHeight = TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
-                    windowInsets = TopAppBarDefaults.windowInsets,
-                    scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-                )
+                        },
+                        actions = {
+                            IconButton(
+                                onClick = {}//handle account
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.AccountCircle,
+                                    null
+                                )
+                            }
+                        },
+                        expandedHeight = TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
+                        windowInsets = TopAppBarDefaults.windowInsets,
+                        scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+                    )
+
+                }
             },
             floatingActionButton = {
                 // Only show FAB on Home screen
