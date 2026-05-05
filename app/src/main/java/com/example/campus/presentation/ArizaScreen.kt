@@ -102,179 +102,151 @@ fun ArizaScreen(
             calendar.get(Calendar.DAY_OF_MONTH)
         ).show()
     }
-
-    Scaffold(
-        topBar = {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .width(40.dp)
-                        .height(4.dp)
-                        .background(Color.LightGray, RoundedCornerShape(2.dp))
-                        .align(Alignment.CenterHorizontally)
-                )
-                TopAppBar(
-                    title = { },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back", tint = darkBlue
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
-                )
-            }
-        },
-        containerColor = Color.White
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
-        ) {
-            item {
-                Column {
-                    Text(
-                        text = "Exit Request",
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif
-                        ),
-                        color = darkBlue
-                    )
-                    Text(
-                        text = "Room ${User.Xona} •Qavat ${User.Qavat} \n ${User.FullName}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.Gray,
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        item {
+            Column {
+                Text(
+                    text = "Exit Request",
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold,
                         fontFamily = FontFamily.Serif
+                    ),
+                    color = darkBlue
+                )
+                Text(
+                    text = "Room ${User.Xona} •Qavat ${User.Qavat} \n ${User.FullName}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Gray,
+                    fontFamily = FontFamily.Serif
+                )
+            }
+        }
+
+        // --- Destination Details ---
+        item {
+            RequestSection(
+                icon = Icons.Default.LocationOn,
+                title = "Destination Details",
+                color = sectionTitleColor
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CustomTextField(
+                        value = destination,
+                        onValueChange = { destination = it },
+                        placeholder = "Destination *",
+                        icon = "📌",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
+                    )
+                    CustomTextField(
+                        value = reason,
+                        onValueChange = { reason = it },
+                        placeholder = "Reason for leaving *",
+                        icon = "📝",
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
                     )
                 }
             }
+        }
 
-            // --- Destination Details ---
-            item {
-                RequestSection(
-                    icon = Icons.Default.LocationOn,
-                    title = "Destination Details",
-                    color = sectionTitleColor
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        CustomTextField(
-                            value = destination,
-                            onValueChange = { destination = it },
-                            placeholder = "Destination *",
-                            icon = "📌",
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
-                        )
-                        CustomTextField(
-                            value = reason,
-                            onValueChange = { reason = it },
-                            placeholder = "Reason for leaving *",
-                            icon = "📝",
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
-                        )
-                    }
-                }
-            }
-
-            // --- Travel Dates ---
-            item {
-                RequestSection(
-                    icon = Icons.Default.CalendarMonth,
-                    title = "Travel Dates",
-                    color = sectionTitleColor
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        CustomTextField(
-                            value = departure,
-                            onValueChange = { departure = it },
-                            placeholder = "Departure *",
-                            icon = "✈️",
-                            modifier = Modifier.weight(1f),
-                            readOnly = true,
-                            onClick = { showDatePicker { departure = it } }
-                        )
-                        CustomTextField(
-                            value = returnDate,
-                            onValueChange = { returnDate = it },
-                            placeholder = "Return *",
-                            icon = "🛬",
-                            modifier = Modifier.weight(1f),
-                            readOnly = true,
-                            onClick = { showDatePicker { returnDate = it } }
-                        )
-                    }
-                }
-            }
-
-            // --- Contact ---
-            item {
-                RequestSection(
-                    icon = Icons.Default.Phone,
-                    title = "Contact",
-                    color = sectionTitleColor
+        // --- Travel Dates ---
+        item {
+            RequestSection(
+                icon = Icons.Default.CalendarMonth,
+                title = "Travel Dates",
+                color = sectionTitleColor
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     CustomTextField(
-                        value = contact,
-                        onValueChange = { contact = it },
-                        placeholder = "Phone Number",
-                        icon = "📱",
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                        value = departure,
+                        onValueChange = { departure = it },
+                        placeholder = "Departure *",
+                        icon = "✈️",
+                        modifier = Modifier.weight(1f),
+                        readOnly = true,
+                        onClick = { showDatePicker { departure = it } }
+                    )
+                    CustomTextField(
+                        value = returnDate,
+                        onValueChange = { returnDate = it },
+                        placeholder = "Return *",
+                        icon = "🛬",
+                        modifier = Modifier.weight(1f),
+                        readOnly = true,
+                        onClick = { showDatePicker { returnDate = it } }
                     )
                 }
             }
-
-            item {
-                Button(
-                    onClick = {
-                        val db = Firebase.firestore
-                        val Ariza = hashMapOf(
-                            "Login" to User.Login,
-                            "Destination" to destination,
-                            "Reason" to reason,
-                            "Departure" to departure,
-                            "ReturnDate" to returnDate,
-                            "Contact" to contact,
-                            "Time" to "12:00",
-                            "state" to "Pending",
-                            "Qavat" to User.Qavat
-                        )
-
-                        db.collection("Ariza").add(Ariza)
-                        onBack()
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(64.dp)
-                        .padding(bottom = 8.dp),
-                    shape = RoundedCornerShape(24.dp),
-                    enabled = isDateValid &&
-                            destination.isNotBlank() &&
-                            reason.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = darkBlue)
-                ) {
-                    Text(
-                        text = "Send Request →",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif
-                        ),
-                        color = Color.White
-                    )
-                }
-            }
-
-            item { Spacer(modifier = Modifier.height(24.dp)) }
         }
+
+        // --- Contact ---
+        item {
+            RequestSection(
+                icon = Icons.Default.Phone,
+                title = "Contact",
+                color = sectionTitleColor
+            ) {
+                CustomTextField(
+                    value = contact,
+                    onValueChange = { contact = it },
+                    placeholder = "Phone Number",
+                    icon = "📱",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                )
+            }
+        }
+
+        item {
+            Button(
+                onClick = {
+                    val db = Firebase.firestore
+                    val Ariza = hashMapOf(
+                        "Login" to User.Login,
+                        "Destination" to destination,
+                        "Reason" to reason,
+                        "Departure" to departure,
+                        "ReturnDate" to returnDate,
+                        "Contact" to contact,
+                        "Time" to "12:00",
+                        "state" to "Pending",
+                        "Qavat" to User.Qavat
+                    )
+
+                    db.collection("Ariza").add(Ariza)
+                    onBack()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(bottom = 8.dp),
+                shape = RoundedCornerShape(24.dp),
+                enabled = isDateValid &&
+                        destination.isNotBlank() &&
+                        reason.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(containerColor = darkBlue)
+            ) {
+                Text(
+                    text = "Send Request →",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Serif
+                    ),
+                    color = Color.White
+                )
+            }
+        }
+
+        item { Spacer(modifier = Modifier.height(24.dp)) }
     }
+
+
 }
 
 @Composable
