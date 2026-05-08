@@ -322,7 +322,9 @@ fun CustomTextField(
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .clickable { onClick() }
+                    .clickable {
+                        onClick()
+                    }
             )
         }
     }

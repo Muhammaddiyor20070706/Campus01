@@ -29,10 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Help
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.AlertDialog
@@ -85,7 +82,6 @@ private fun Preview() {
             "pass",
             1
         ),
-        onBack = {},
         onLogout = {}
     )
 }
@@ -94,18 +90,14 @@ private fun Preview() {
 @Composable
 fun ParametrlarScreen(
     user: UserModel,
-    onBack: () -> Unit,
-    onLogout: () -> Unit,
-    onNavigateToHome: () -> Unit = {},
-    onNavigateToLessons: () -> Unit = {},
-    onNavigateToStatus: () -> Unit = {}
+    onLogout: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val db = AppDatabase.getDatabase(context)
 
     val lightGray = Color(0xFFF8FAFC)
-    val primaryBlue = Color(0xFF003D95)
+    val primaryBlue = Color(0xFF26C6DA)
     val accentTeal = Color(0xFF2DD4BF)
     val cardBg = Color.White
 
@@ -121,7 +113,8 @@ fun ParametrlarScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        item { Spacer(modifier = Modifier.height(24.dp)) // Profile Image with Edit Badge Box(contentAlignment = Alignment.BottomEnd) {
+        item {
+            Spacer(modifier = Modifier.height(24.dp))
             Surface(
                 modifier = Modifier
                     .size(120.dp)
@@ -182,7 +175,10 @@ fun ParametrlarScreen(
             ) {
                 Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     // Blue indicator strip
-                    Box(modifier = Modifier.width(6.dp).fillMaxHeight().background(accentTeal))
+                    Box(
+                        modifier = Modifier.width(6.dp)
+                        .fillMaxHeight().background(accentTeal)
+                    )
 
                     Column(modifier = Modifier.padding(24.dp)) {
                         Text(
@@ -216,15 +212,11 @@ fun ParametrlarScreen(
                         ) {
                             AcademicStat(
                                 "CURRENT GPA",
-                                "4.8",
-                                primaryBlue,
-                                Modifier.weight(1f)
+                                "4.8"
                             )
                             AcademicStat(
                                 "CREDITS EARNED",
-                                "92",
-                                Color(0xFF14B8A6),
-                                Modifier.weight(1f)
+                                "92"
                             )
                         }
                     }
@@ -245,21 +237,16 @@ fun ParametrlarScreen(
             Column(modifier = Modifier.padding(8.dp)) {
                 ProfileSettingItem(
                     Icons.Default.Person,
-                    "Edit Profile",
-                    Color(0xFFE0E7FF),
-                    primaryBlue
+                    "Edit Profile"
                 )
                 ProfileSettingItem(
                     Icons.Default.Notifications,
-                    "Notification Preferences",
-                    Color(0xFFE0E7FF),
-                    primaryBlue
+                    "Notification Preferences"
                 )
                 ProfileSettingItem(
                     Icons.Default.Security,
-                    "Privacy & Security",
-                    Color(0xFFE0E7FF),
-                    primaryBlue)
+                    "Privacy & Security"
+                )
             }
         }
     }
@@ -275,23 +262,15 @@ fun ParametrlarScreen(
             Column(modifier = Modifier.padding(8.dp)) {
                 ProfileSettingItem(
                     Icons.Default.Description,
-                    "University Documents",
-                    Color(0xFFF1F5F9),
-                    Color.Black,
-                    hasExternalIcon = true
+                    "University Documents"
                 )
                 ProfileSettingItem(
                     Icons.AutoMirrored.Filled.MenuBook,
-                    "Student Handbook",
-                    Color(0xFFF1F5F9),
-                    Color.Black,
-                    hasExternalIcon = true
+                    "Student Handbook"
                 )
                 ProfileSettingItem(
                     Icons.AutoMirrored.Filled.Help,
-                    "Contact Support",
-                    Color(0xFFF1F5F9),
-                    Color.Black
+                    "Contact Support"
                 )
             }
         }
@@ -400,7 +379,6 @@ fun ParametrlarScreen(
 fun AcademicStat(
     label: String,
     value: String,
-    valueColor: Color,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -420,8 +398,9 @@ fun AcademicStat(
             )
             Text(
                 value,
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                color = valueColor
+                style = MaterialTheme.typography
+                    .headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                color = MaterialTheme.colorScheme.background
             )
         }
     }
@@ -444,8 +423,6 @@ fun SectionHeader(title: String) {
 fun ProfileSettingItem(
     icon: ImageVector,
     title: String,
-    iconBg: Color,
-    iconColor: Color,
     hasExternalIcon: Boolean = false
 ) {
     Row(
@@ -455,13 +432,13 @@ fun ProfileSettingItem(
         Surface(
             modifier = Modifier.size(40.dp),
             shape = CircleShape,
-            color = iconBg
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
                     icon,
                     null,
-                    tint = iconColor,
+                    tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -474,7 +451,9 @@ fun ProfileSettingItem(
             modifier = Modifier.weight(1f)
         )
         Icon(
-            imageVector = if (hasExternalIcon) Icons.AutoMirrored.Filled.OpenInNew else Icons.Default.ChevronRight,
+            imageVector = if (hasExternalIcon)
+                Icons.AutoMirrored.Filled.OpenInNew
+            else Icons.Default.ChevronRight,
             contentDescription = null,
             tint = Color.LightGray,
             modifier = Modifier.size(20.dp)

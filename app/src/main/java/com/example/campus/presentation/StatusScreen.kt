@@ -46,14 +46,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.campus.Data.UserModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatusScreen(
-    onBack: () -> Unit = {},
-    onNavigateToHome: () -> Unit = {},
-    onNavigateToLessons: () -> Unit = {},
-    onNavigateToProfile: () -> Unit = {}
+    userdata: UserModel
 ) {
     val lightGray = Color(0xFFF8FAFC)
     val primaryBlue = Color(0xFF003D95)
@@ -322,5 +320,16 @@ fun AttendanceDay(day: String, icon: ImageVector, isChecked: Boolean, modifier: 
 @Preview
 @Composable
 fun StatusPreview() {
-    StatusScreen()
+    StatusScreen(
+        UserModel(
+            Login = "",
+            FullName = "",
+            Fakultet = "",
+            Guruh = "",
+            Qavat = "",
+            Xona = "",
+            password = "",
+            AccesLevel = 3
+        )
+    )
 }

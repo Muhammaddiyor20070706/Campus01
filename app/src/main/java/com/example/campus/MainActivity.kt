@@ -34,64 +34,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppTheme() {
-                var showSplash by rememberSaveable { mutableStateOf(true) }
-                CampusTheme {
-                    if (showSplash) {
-                        VideoSplashScreen(onVideoFinished = {
-                            showSplash = false
-                        })
-                    } else {
-                        App()
-                    }
-                }
-
+                App()
             }
-
         }
     }
-}
-
-@OptIn(UnstableApi::class)
-@Composable
-fun VideoSplashScreen(onVideoFinished: () -> Unit) {
-    val context = LocalContext.current
-
-    // Initialize ExoPlayer
-    val exoPlayer = remember {
-        ExoPlayer.Builder(context).build().apply {
-            val videoUri = "android.resource://${context.packageName}/${R.raw.splash}".toUri()
-            val mediaItem = MediaItem.fromUri(videoUri)
-            setMediaItem(mediaItem)
-            prepare()
-            playWhenReady = true
-
-            // Listen for when the video ends
-            addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_ENDED) {
-                        onVideoFinished()
-                    }
-                }
-            })
-        }
-    }
-
-    // Clean up player when Composable leaves the screen
-    DisposableEffect(Unit) {
-        onDispose {
-            exoPlayer.release()
-        }
-    }
-
-    // Use AndroidView to embed the PlayerView
-    AndroidView(
-        { ctx ->
-            androidx.media3.ui.PlayerView(ctx).apply {
-                player = exoPlayer
-                useController = false // Hide play/pause buttons
-                resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT // Fill screen
-            }
-        }, Modifier.fillMaxSize()
-    )
-
 }

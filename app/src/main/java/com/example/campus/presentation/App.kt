@@ -1,10 +1,12 @@
 package com.example.campus.presentation
 
 import android.os.Build
+import android.view.MotionEvent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +36,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBarDefaults.enterAlwaysScrollBehavior
+import androidx.compose.material3.TopAppBarState
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -102,6 +107,7 @@ fun App() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val TopAppBarState = rememberTopAppBarState()
 
     // Shared user state
     var loggedInUser by remember { 
@@ -136,7 +142,9 @@ fun App() {
                         },
                         actions = {
                             IconButton(
-                                onClick = {}//handle account
+                                onClick = {
+                                    navController.navigate(Screen.Parametrlar)
+                                }//handle account
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.AccountCircle,
@@ -144,9 +152,9 @@ fun App() {
                                 )
                             }
                         },
-                        expandedHeight = TopAppBarDefaults.MediumFlexibleAppBarWithoutSubtitleExpandedHeight,
+                        expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight,
                         windowInsets = TopAppBarDefaults.windowInsets,
-                        scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+                        scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(TopAppBarState)
                     )
 
                 }
@@ -187,28 +195,29 @@ fun App() {
                                     isSelected = currentDestination?.hasRoute<Screen.Lessons>() == true,
                                     onClick = { navController.navigate(Screen.Lessons) }
                                 )
+                                FloatingActionButton(
+                                    onClick = { navController.navigate(Screen.Ariza) },
+                                    containerColor = Color(0xFF13234F),
+                                    contentColor = Color.White,
+                                    shape = CircleShape,
+                                    modifier = Modifier.size(48.dp)
+                                ) {
+                                    Icon(Icons.Default.Add, null)
+                                }
+
+
                                 FloatingNavItem(
                                     icon = Icons.Default.QueryStats,
                                     isSelected = currentDestination?.hasRoute<Screen.Status>() == true,
                                     onClick = { navController.navigate(Screen.Status) }
                                 )
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    VerticalDivider(
-                                        modifier = Modifier
-                                            .height(32.dp)
-                                            .padding(horizontal = 8.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant
-                                    )
-                                    FloatingActionButton(
-                                        onClick = { navController.navigate(Screen.Ariza) },
-                                        containerColor = Color(0xFF13234F),
-                                        contentColor = Color.White,
-                                        shape = CircleShape,
-                                        modifier = Modifier.size(48.dp)
-                                    ) {
-                                        Icon(Icons.Default.Add, null)
-                                    }
+                                FloatingNavItem(
+                                    icon = Icons.Default.AccountCircle,
+                                    isSelected = currentDestination?.hasRoute<Screen.Parametrlar>()==true
+                                ) {
+                                    navController.navigate(Screen.Parametrlar)
                                 }
+
 
                             }
                         }
@@ -275,22 +284,16 @@ fun App() {
                     }
                     composable<Screen.Status> {
                         StatusScreen(
-                            onBack = { navController.popBackStack() },
-                            onNavigateToHome = {
-                                navController.navigate(Screen.Home) {
-                                    popUpTo(Screen.Home) { inclusive = true }
-                                }
-                            },
-                            onNavigateToLessons = {
-                                navController.navigate(Screen.Lessons) {
-                                    popUpTo(Screen.Home)
-                                }
-                            },
-                            onNavigateToProfile = {
-                                navController.navigate(Screen.Parametrlar) {
-                                    popUpTo(Screen.Home)
-                                }
-                            }
+                           userdata = UserModel(
+                               loggedInUser?.Login ?: "",
+                               loggedInUser?.FullName ?: "" ,
+                               loggedInUser?.Fakultet ?: "",
+                               loggedInUser?.Guruh ?: "",
+                               loggedInUser?.Qavat ?: "",
+                               loggedInUser?.Xona ?: "",
+                               loggedInUser?.password ?: "",
+                               loggedInUser?.AccesLevel ?: 1
+                           )
                         )
                     }
                     composable<Screen.Ariza> {
@@ -311,7 +314,6 @@ fun App() {
                         loggedInUser?.let { user ->
                             ParametrlarScreen(
                                 user = user,
-                                onBack = { navController.popBackStack() },
                                 onLogout = {
                                     val scope = MainScope()
                                     scope.launch {
@@ -320,21 +322,6 @@ fun App() {
                                         navController.navigate(Screen.Login) {
                                             popUpTo(0)
                                         }
-                                    }
-                                },
-                                onNavigateToHome = {
-                                    navController.navigate(Screen.Home) {
-                                        popUpTo(Screen.Home) { inclusive = true }
-                                    }
-                                },
-                                onNavigateToLessons = {
-                                    navController.navigate(Screen.Lessons) {
-                                        popUpTo(Screen.Home)
-                                    }
-                                },
-                                onNavigateToStatus = {
-                                    navController.navigate(Screen.Status) {
-                                        popUpTo(Screen.Home)
                                     }
                                 }
                             )
