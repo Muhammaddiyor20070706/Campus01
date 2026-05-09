@@ -87,7 +87,9 @@ fun HomeScreen(
         item {
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "XUSH KELIBSIZ, ${user.FullName.split(" ").firstOrNull()?.uppercase() ?: "USER"}",
+                text = "XUSH KELIBSIZ, ${user.FullName
+                    .split(" ")
+                    .firstOrNull()?.uppercase() ?: "USER"}",
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontWeight = FontWeight.Bold,
                     color = Color.Gray,
@@ -97,12 +99,12 @@ fun HomeScreen(
             Text(
                 text = buildAnnotatedString {
                     append("Sizning Akademik\n")
-                    withStyle(style = SpanStyle(color = primaryBlue, fontStyle = FontStyle.Italic)) {
-                        append("Atelyeingiz")
-                    } },
+                    MaterialTheme.colorScheme.onBackground
+                    append("Atelyeingiz")
+                    },
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onBackground,
                     fontSize = 32.sp
                 )
             )
@@ -113,7 +115,7 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column {
@@ -135,7 +137,8 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             "Algorithm Design & Analysis",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                            style = MaterialTheme.typography
+                                .titleLarge.copy(fontWeight = FontWeight.Bold)
                         )
                         Text(
                             "Professor Abdullayev F.",
@@ -144,13 +147,31 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.AccessTime, null, tint = primaryBlue, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Default.AccessTime,
+                                null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("14:30 - 16:00", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+                            Text(
+                                "14:30 - 16:00",
+                                style = MaterialTheme.typography
+                                    .bodySmall.copy(fontWeight = FontWeight.Bold)
+                            )
                             Spacer(modifier = Modifier.width(20.dp))
-                            Icon(Icons.Default.DoorSliding, null, tint = primaryBlue, modifier = Modifier.size(18.dp))
+                            Icon(
+                                Icons.Default.DoorSliding,
+                                null,
+                                tint = MaterialTheme.colorScheme.tertiary,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Room 402-B", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold))
+                            Text(
+                                "Room 402-B",
+                                style = MaterialTheme.typography
+                                    .bodySmall.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
                     }
                     // Placeholder for the illustration/image part of the card
@@ -162,7 +183,11 @@ fun HomeScreen(
                             .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("CAMPUS", color = Color.White.copy(alpha = 0.2f), style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold))
+                        Text(
+                            "CAMPUS",
+                            color = Color.White.copy(alpha = 0.2f),
+                            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
+                        )
                     }
                 }
             }
@@ -173,6 +198,7 @@ fun HomeScreen(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
                     .clickable { onNavigateToAriza() },
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = primaryBlue)
@@ -221,8 +247,22 @@ fun HomeScreen(
         }
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MenuCard("Online Lessons", "MASOFAVIY TA'LIM", Icons.Default.ChatBubble, Color(0xFFF87171), Modifier.weight(1f).clickable { onNavigateToLessons() })
-                MenuCard("Statistika", "O'ZLASHTIRISH KO'RSATKICHI", Icons.Default.TrackChanges, Color(0xFF818CF8), Modifier.weight(1f))
+                MenuCard(
+                    "Online Lessons",
+                    "MASOFAVIY TA'LIM",
+                    Icons.Default.ChatBubble,
+                    Color(0xFFF87171),
+                    Modifier
+                        .weight(1f)
+                        .clickable { onNavigateToLessons() }
+                )
+                MenuCard(
+                    "Statistika",
+                    "O'ZLASHTIRISH KO'RSATKICHI",
+                    Icons.Default.TrackChanges,
+                    Color(0xFF818CF8),
+                    Modifier.weight(1f)
+                )
             }
         }
         // GPA Card
@@ -230,8 +270,10 @@ fun HomeScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                colors = CardDefaults
+                    .cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                elevation = CardDefaults
+                    .cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
                     Text(
@@ -244,16 +286,28 @@ fun HomeScreen(
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
-                        Text("4.8", style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold, fontSize = 48.sp))
+                        Text(
+                            "4.8",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 48.sp
+                            ),
+                            color= MaterialTheme.colorScheme.primary
+                        )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text("Joriy GPA ko'rsatkichi", style = MaterialTheme.typography.bodyMedium, color = Color.Gray, modifier = Modifier.padding(bottom = 8.dp))
+                        Text(
+                            "Joriy GPA ko'rsatkichi",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Box(
                         modifier = Modifier.fillMaxWidth()
                             .height(48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFF1F5F9))
+                            .background(MaterialTheme.colorScheme.surfaceContainer)
                     ) {
                         Row(
                             modifier = Modifier
@@ -264,7 +318,11 @@ fun HomeScreen(
                                 .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Semestr yakuni: 85%", color = Color.White, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
+                            Text(
+                                "Semestr yakuni: 85%",
+                                color = MaterialTheme.colorScheme.primary,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
                         Icon(
                             Icons.Default.Stars,
@@ -288,7 +346,9 @@ fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, m
     Card(
         modifier = modifier.height(160.dp),
         shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
@@ -306,8 +366,16 @@ fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, m
                 Icon(icon, null, tint = color, modifier = Modifier.size(28.dp))
             }
             Spacer(modifier = Modifier.height(16.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.Black)
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
         }
     }
 }

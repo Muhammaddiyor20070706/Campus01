@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.rememberSplineBasedDecay
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -95,6 +97,7 @@ private fun Preview() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {
+
     val localContext= LocalContext.current
     val db = remember {
         AppDatabase.getDatabase(
@@ -108,6 +111,7 @@ fun App() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val TopAppBarState = rememberTopAppBarState()
+    val isLogin = currentDestination?.hasRoute<Screen.Login>() == true
 
     // Shared user state
     var loggedInUser by remember { 
@@ -125,15 +129,16 @@ fun App() {
     ) {
         Scaffold(
             topBar = {
-                if(currentDestination!=Screen.Ariza){
+                if(currentDestination!=Screen.Ariza && !isLogin){
                     CenterAlignedTopAppBar(
                         title = {
                             Text("Schooler flow")
                         },
                         modifier = Modifier,
                         navigationIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                            Image(
+                                painter = painterResource(
+                                    R.drawable.photo_2026_03_07_23_31_02),
                                 null,
                                 modifier = Modifier
                                     .size(45.dp)
@@ -164,7 +169,7 @@ fun App() {
                 val currentDestination = navBackStackEntry?.destination
 
                 // Don't show on Login screen
-                val isLogin = currentDestination?.hasRoute<Screen.Login>() == true
+
 
                 if (!isLogin) {
                     Box(
@@ -322,7 +327,10 @@ fun App() {
                                         navController.navigate(Screen.Login) {
                                             popUpTo(0)
                                         }
+                                        currentDestination?.hasRoute<Screen.Login>()==true
+
                                     }
+
                                 }
                             )
                         }

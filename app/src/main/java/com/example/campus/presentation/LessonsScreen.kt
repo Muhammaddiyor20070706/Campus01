@@ -34,7 +34,7 @@ fun LessonsScreen(
     onNavigateToProfile: () -> Unit = {}
 ) {
     val lightGray = Color(0xFFF8FAFC)
-    val primaryBlue = Color(0xFF003D95)
+    val primaryBlue = Color(0xFF2196F3)
     val accentTeal = Color(0xFF2DD4BF)
     val cardBg = Color.White
     LazyColumn(
@@ -67,7 +67,9 @@ fun LessonsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -158,7 +160,9 @@ fun LessonsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg),
+                colors = CardDefaults.cardColors(
+                    MaterialTheme.colorScheme.surfaceContainer
+                ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
@@ -215,7 +219,7 @@ fun LessonsScreen(
                 "Recorded & Materials",
                 style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.Bold,
-                    color = Color.Black
+                    color = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -224,7 +228,9 @@ fun LessonsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Black)
+                colors = CardDefaults.cardColors(
+                    MaterialTheme.colorScheme.primaryContainer
+                )
             ) {
                 Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
                     Image(
@@ -302,10 +308,18 @@ fun LessonsScreen(
 
         // Material Items
         item {
-            MaterialItem(Icons.Default.Description, "Lecture Notes: Q3 Intro", "PDF • 4.2 MB")
+            MaterialItem(
+                Icons.Default.Description,
+                "Lecture Notes: Q3 Intro",
+                "PDF • 4.2 MB",
+            )
         }
         item {
-            MaterialItem(Icons.Default.TableChart, "Dataset: Urban Heat Maps", "XLSX • 12.5 MB")
+            MaterialItem(
+                Icons.Default.TableChart,
+                "Dataset: Urban Heat Maps",
+                "XLSX • 12.5 MB"
+            )
         }
 
         // Semester Progress Card
@@ -313,7 +327,8 @@ fun LessonsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF2DD4BF).copy(alpha = 0.8f))
+                colors = CardDefaults
+                    .cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Row(
                     modifier = Modifier.padding(24.dp).fillMaxWidth(),
@@ -323,20 +338,20 @@ fun LessonsScreen(
                     Column {
                         Text(
                             "Semester\nProgress",
-                            color = primaryBlue,
+                            color = MaterialTheme.colorScheme.primary,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
                                 "12/15",
-                                color = primaryBlue,
+                                color = MaterialTheme.colorScheme.primary.copy(.7f),
                                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 "Lessons\nWatched",
-                                color = primaryBlue.copy(alpha = 0.7f),
+                                color = MaterialTheme.colorScheme.primary.copy(0.7f),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -345,7 +360,7 @@ fun LessonsScreen(
                         CircularProgressIndicator(
                             progress = { 0.8f },
                             modifier = Modifier.size(80.dp),
-                            color = primaryBlue,
+                            color = MaterialTheme.colorScheme.primary.copy(.7f),
                             strokeWidth = 8.dp,
                             trackColor = Color.White.copy(alpha = 0.3f)
                         )
@@ -362,16 +377,24 @@ fun LessonsScreen(
         }
         // Archive items
         item {
-            ArchiveItem("Macroeconomic Structures and Global Flow", "OCTOBER 24 • 1H 20M")
+            ArchiveItem(
+                "Macroeconomic Structures and Global Flow",
+                "OCTOBER 24 • 1H 20M"
+            )
         }
         item {
-            ArchiveItem("Introduction to Topological Data Analysis", "OCTOBER 22 • 58M")
+            ArchiveItem(
+                "Introduction to Topological Data Analysis",
+                "OCTOBER 22 • 58M"
+            )
         }
         item {
-            ArchiveItem("Ethics of AI in Modern Research", "OCTOBER 19 • 2H 05M")
+            ArchiveItem(
+                "Ethics of AI in Modern Research",
+                "OCTOBER 19 • 2H 05M"
+            )
         }
-
-        item { Spacer(modifier = Modifier.height(100.dp)) }
+        item { Spacer(Modifier.height(24.dp)) }
     }
 }
 
@@ -379,9 +402,20 @@ fun LessonsScreen(
 @Composable
 fun UpcomingItem(time: String, title: String, professor: String) {
     Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(time, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color(0xFF003D95))
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
-        Text(professor, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+        Text(
+            time,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            color = Color(0xFF003D95)
+        )
+        Text(
+            title,
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+        )
+        Text(
+            professor,
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray
+        )
         Spacer(modifier = Modifier.height(8.dp))
     }
 }
@@ -391,7 +425,7 @@ fun MaterialItem(icon: ImageVector, title: String, info: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -402,8 +436,15 @@ fun MaterialItem(icon: ImageVector, title: String, info: String) {
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold))
-                Text(info, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                )
+                Text(
+                    info,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.Gray
+                )
             }
             Icon(Icons.Default.FileDownload, null, tint = Color.LightGray)
         }
@@ -415,7 +456,7 @@ fun ArchiveItem(title: String, info: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F5F9).copy(alpha = 0.5f))
+        colors = CardDefaults.cardColors(MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Default.PlayCircle, null, tint = Color(0xFF003D95), modifier = Modifier.size(32.dp))
