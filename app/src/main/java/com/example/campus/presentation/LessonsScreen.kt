@@ -27,12 +27,7 @@ import com.example.campus.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LessonsScreen(
-    onBack: () -> Unit = {},
-    onNavigateToHome: () -> Unit = {},
-    onNavigateToStatus: () -> Unit = {},
-    onNavigateToProfile: () -> Unit = {}
-) {
+fun LessonsScreen() {
     val lightGray = Color(0xFFF8FAFC)
     val primaryBlue = Color(0xFF2196F3)
     val accentTeal = Color(0xFF2DD4BF)
@@ -189,7 +184,11 @@ fun LessonsScreen(
                         "Behavioral Economics Laboratory",
                         "Dr. Sarah Jenkins"
                     )
-                    UpcomingItem("03:00 PM - 04:30 PM", "Weekly Office Hours", "Open Session")
+                    UpcomingItem(
+                        "03:00 PM - 04:30 PM",
+                        "Weekly Office Hours",
+                        "Open Session"
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(

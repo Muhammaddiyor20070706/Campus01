@@ -97,9 +97,9 @@ fun ParametrlarScreen(
     val db = AppDatabase.getDatabase(context)
 
     val lightGray = Color(0xFFF8FAFC)
-    val primaryBlue = Color(0xFF26C6DA)
+    val primary= MaterialTheme.colorScheme.primary
     val accentTeal = Color(0xFF2DD4BF)
-    val cardBg = Color.White
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerLowest
 
     var showPasswordDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -118,7 +118,7 @@ fun ParametrlarScreen(
             Surface(
                 modifier = Modifier
                     .size(120.dp)
-                    .border(2.dp, primaryBlue, CircleShape)
+                    .border(2.dp, primary, CircleShape)
                     .padding(4.dp),
                 shape = CircleShape,
                 color = Color.White
@@ -135,7 +135,7 @@ fun ParametrlarScreen(
                     .size(32.dp)
                     .offset(x = (-4).dp, y = (-4).dp),
                 shape = CircleShape,
-                color = primaryBlue
+                color = primary
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -154,12 +154,12 @@ fun ParametrlarScreen(
         Text(
             text = user.FullName,
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.Black
+            color = primary
         )
         Text(
             text = "Student ID: #SF-2024-8891",
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.secondary.copy(.7f)
         )
         }
 
@@ -194,14 +194,14 @@ fun ParametrlarScreen(
                             "Computer Science",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = primaryBlue
+                                color = primary
 
                             )
                         )
                         Text(
                             "Year 3 • Undergraduate",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Gray
+                            color = MaterialTheme.colorScheme.secondary.copy(.7f)
                         )
 
                         Spacer(modifier = Modifier.height(24.dp))
@@ -282,8 +282,8 @@ fun ParametrlarScreen(
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFFE2E8F0),
-                contentColor = Color.Black
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             )
         ) {
             Icon(
@@ -294,7 +294,8 @@ fun ParametrlarScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Text(
                 "Logout",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography
+                    .titleMedium.copy(fontWeight = FontWeight.Bold)
             )
         }
 
@@ -302,7 +303,7 @@ fun ParametrlarScreen(
         Text(
             "SCHOLAR FLOW V4.2.0 INSTITUTIONAL BUILD",
             style = MaterialTheme.typography.labelSmall,
-            color = Color.LightGray,
+            color = MaterialTheme.colorScheme.secondary.copy(.7f),
             letterSpacing = 1.sp
         )
     }
@@ -383,7 +384,7 @@ fun AcademicStat(
 ) {
     Surface(
         modifier = modifier.height(80.dp),
-        color = Color(0xFFF1F5F9).copy(alpha = 0.5f),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(
@@ -393,14 +394,14 @@ fun AcademicStat(
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 8.sp
             )
             Text(
                 value,
                 style = MaterialTheme.typography
                     .headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
-                color = MaterialTheme.colorScheme.background
+                color = MaterialTheme.colorScheme.onSurface.copy(0.7f)
             )
         }
     }
@@ -412,7 +413,7 @@ fun SectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Bold,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.secondary.copy(.7f),
             letterSpacing = 1.sp
         ),
         modifier = Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 12.dp)
@@ -426,13 +427,15 @@ fun ProfileSettingItem(
     hasExternalIcon: Boolean = false
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { }.padding(16.dp),
+        modifier = Modifier.fillMaxWidth()
+            .clickable { }
+            .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Surface(
             modifier = Modifier.size(40.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh
+            color = MaterialTheme.colorScheme.surfaceContainer
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(

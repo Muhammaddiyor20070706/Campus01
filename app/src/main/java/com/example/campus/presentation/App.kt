@@ -268,24 +268,7 @@ fun App() {
                         }
                     }
                     composable<Screen.Lessons> {
-                        LessonsScreen(
-                            onBack = { navController.popBackStack() },
-                            onNavigateToHome = {
-                                navController.navigate(Screen.Home) {
-                                    popUpTo(Screen.Home) { inclusive = true }
-                                }
-                            },
-                            onNavigateToStatus = {
-                                navController.navigate(Screen.Status) {
-                                    popUpTo(Screen.Home)
-                                }
-                            },
-                            onNavigateToProfile = {
-                                navController.navigate(Screen.Parametrlar) {
-                                    popUpTo(Screen.Home)
-                                }
-                            }
-                        )
+                        LessonsScreen()
                     }
                     composable<Screen.Status> {
                         StatusScreen(

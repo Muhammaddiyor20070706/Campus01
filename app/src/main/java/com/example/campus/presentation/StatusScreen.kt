@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -53,13 +54,11 @@ import com.example.campus.Data.UserModel
 fun StatusScreen(
     userdata: UserModel
 ) {
-    val lightGray = Color(0xFFF8FAFC)
-    val primaryBlue = Color(0xFF003D95)
-    val accentTeal = Color(0xFF2DD4BF)
-    val cardBg = Color.White
+    val cardBg = MaterialTheme.colorScheme.surfaceVariant
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
@@ -69,7 +68,7 @@ fun StatusScreen(
                 "STUDENT PORTAL",
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     letterSpacing = 1.sp
                 )
             )
@@ -77,7 +76,7 @@ fun StatusScreen(
                 "Application Status",
                 style = MaterialTheme.typography.headlineLarge.copy(
                     fontWeight = FontWeight.Bold,
-                    color = primaryBlue
+                    color = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -99,26 +98,28 @@ fun StatusScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 "Summer\nInternship Grant",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
+                                style = MaterialTheme
+                                    .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color= MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 "Application ID: #SF-2024-0012",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.Gray
+                                color = MaterialTheme.colorScheme.primary
                             )
                         }
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(accentTeal.copy(alpha = 0.6f))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                         ) {
                             Text(
                                 "IN\nREVIEW",
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
-                                    color = primaryBlue
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                             )
                         }
@@ -132,11 +133,32 @@ fun StatusScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        StatusStep("Tyutor", "VERIFIED", Icons.Default.CheckCircle, primaryBlue, true)
-                        Box(modifier = Modifier.weight(1f).height(2.dp).background(primaryBlue))
-                        StatusStep("Dekan", "IN PROGRESS", Icons.Default.Sync, primaryBlue, true)
-                        Box(modifier = Modifier.weight(1f).height(2.dp).background(Color.LightGray))
-                        StatusStep("Rektor", "PENDING", Icons.Default.HourglassEmpty, Color.LightGray, false)
+                        StatusStep(
+                            "Tyutor",
+                            "VERIFIED",
+                            Icons.Default.CheckCircle,
+                            MaterialTheme.colorScheme.primary,
+                            true
+                        )
+                        Box(modifier = Modifier.weight(1f)
+                            .height(2.dp).background(MaterialTheme.colorScheme.primary)
+                        )
+                        StatusStep(
+                            "Dekan",
+                            "IN PROGRESS",
+                            Icons.Default.Sync,
+                            MaterialTheme.colorScheme.primary,
+                            true
+                        )
+                        Box(modifier = Modifier.weight(1f)
+                            .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                        StatusStep(
+                            "Rektor",
+                            "PENDING",
+                            Icons.Default.HourglassEmpty,
+                            MaterialTheme.colorScheme.outlineVariant,
+                            false
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(32.dp))
@@ -144,20 +166,24 @@ fun StatusScreen(
                     // Comment Section
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        color = Color(0xFFF1F5F9),
+                        color = MaterialTheme.colorScheme.surface,
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
                                 "LATEST COMMENT",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color.Gray
+                                style = MaterialTheme.typography
+                                    .labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "\"Document 4B requires a clearer scan. Please update the internship proposal section by Friday.\" — Dean's Office",
-                                style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                                color = Color.DarkGray
+                                "\"Document 4B requires a clearer scan. " +
+                                        "Please update the internship proposal section by Friday.\"" +
+                                        " — Dean's Office",
+                                style = MaterialTheme.typography
+                                    .bodySmall.copy(fontStyle = FontStyle.Italic),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -179,22 +205,49 @@ fun StatusScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Library", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = primaryBlue)
-                        Icon(Icons.Default.School, null, tint = primaryBlue, modifier = Modifier.size(20.dp))
+                        Text(
+                            "Library",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Icon(
+                            Icons.Default.School,
+                            null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    LibraryItem("Advanced Algorithm Design", "Due in 3 days", 0.7f, Color.Red)
-                    LibraryItem("Digital Governance 101", "Due in 14 days", 0.3f, accentTeal)
+                    LibraryItem(
+                        "Advanced Algorithm Design",
+                        "Due in 3 days",
+                        0.7f,
+                        Color.Red
+                    )
+                    LibraryItem(
+                        "Digital Governance 101",
+                        "Due in 14 days",
+                        0.3f,
+                        MaterialTheme.colorScheme.tertiary
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
                     Button(
-                        onClick = { },
+                        onClick = {
+
+                        },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE0E7FF), contentColor = primaryBlue)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     ) {
-                        Text("Browse Catalog", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Browse Catalog",
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
@@ -209,36 +262,100 @@ fun StatusScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
-                    Text("Recent Attendance", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
+                    Text(
+                        "Recent Attendance",
+                        style = MaterialTheme.typography
+                            .titleLarge.copy(fontWeight = FontWeight.Bold)
+                    )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Your current average: ", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-                        Text("94%", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold, color = primaryBlue))
+                        Text(
+                            "Your current average: ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            "94%",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF0D9488)))
+                        Box(modifier = Modifier.size(8.dp)
+                            .clip(CircleShape).background(Color(0xFF0D9488))
+                        )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("ON TRACK", style = MaterialTheme.typography.labelSmall.copy(color = Color(0xFF0D9488), fontWeight = FontWeight.Bold))
+                        Text(
+                            "ON TRACK",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
                     // Attendance Grid (Manual Rows for exact match)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        AttendanceDay("MON", Icons.Default.Check, true, Modifier.weight(1f))
-                        AttendanceDay("TUE", Icons.Default.Check, true, Modifier.weight(1f))
+                        AttendanceDay(
+                            "MON",
+                            Icons.Default.Check,
+                            true,
+                            Modifier.weight(1f)
+                        )
+                        AttendanceDay(
+                            "TUE",
+                            Icons.Default.Check,
+                            true,
+                            Modifier.weight(1f)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        AttendanceDay("WED", Icons.Default.CalendarMonth, true, Modifier.weight(1f), isSpecial = true)
-                        AttendanceDay("THU", Icons.Default.Minimize, false, Modifier.weight(1f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        AttendanceDay(
+                            "WED",
+                            Icons.Default.CalendarMonth,
+                            true,
+                            Modifier.weight(1f),
+                            isSpecial = true
+                        )
+                        AttendanceDay(
+                            "THU",
+                            Icons.Default.Minimize,
+                            false,
+                            Modifier.weight(1f)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        AttendanceDay("FRI", Icons.Default.Minimize, false, Modifier.weight(1f))
-                        AttendanceDay("SAT", Icons.Default.Inbox, false, Modifier.weight(1f))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        AttendanceDay(
+                            "FRI",
+                            Icons.Default.Minimize,
+                            false,
+                            Modifier.weight(1f)
+                        )
+                        AttendanceDay(
+                            "SAT",
+                            Icons.Default.Inbox,
+                            false,
+                            Modifier.weight(1f)
+                        )
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        AttendanceDay("SUN", Icons.Default.Inbox, false, Modifier.width(110.dp))
+                        AttendanceDay(
+                            "SUN",
+                            Icons.Default.Inbox,
+                            false,
+                            Modifier.width(110.dp)
+                        )
                     }
                 }
             }
@@ -255,46 +372,81 @@ fun StatusStep(label: String, status: String, icon: ImageVector, color: Color, i
             modifier = Modifier
                 .size(40.dp)
                 .clip(CircleShape)
-                .background(if (isActive) color else Color(0xFFF1F5F9)),
+                .background(if (isActive) color else MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, null, tint = if (isActive) Color.White else Color.Gray, modifier = Modifier.size(20.dp))
+            Icon(
+                icon,
+                null,
+                tint = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold))
-        Text(status, style = MaterialTheme.typography.labelSmall, color = Color.Gray, fontSize = 8.sp)
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+        )
+        Text(
+            status,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 8.sp
+        )
     }
 }
 
 @Composable
 fun LibraryItem(title: String, dueDate: String, progress: Float, color: Color) {
-    Row(modifier = Modifier.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier = Modifier.padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Box(
-            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF1F5F9)),
+            modifier = Modifier.size(48.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.Book, null, tint = Color.LightGray)
+            Icon(
+                Icons.Default.Book,
+                null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer
+            )
         }
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
-            Text(dueDate, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+            )
+            Text(
+                dueDate,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(4.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
                 color = color,
-                trackColor = Color(0xFFF1F5F9)
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
             )
         }
     }
 }
 
 @Composable
-fun AttendanceDay(day: String, icon: ImageVector, isChecked: Boolean, modifier: Modifier = Modifier, isSpecial: Boolean = false) {
+fun AttendanceDay(
+    day: String,
+    icon: ImageVector,
+    isChecked: Boolean,
+    modifier: Modifier = Modifier,
+    isSpecial: Boolean = false
+) {
     Surface(
         modifier = modifier.height(80.dp),
-        color = Color(0xFFF8FAFC),
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(
@@ -302,16 +454,26 @@ fun AttendanceDay(day: String, icon: ImageVector, isChecked: Boolean, modifier: 
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(day, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color.Gray)
+            Text(
+                day,
+                style = MaterialTheme.typography
+                    .labelSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(if (isSpecial) Color(0xFF003D95) else if (isChecked) Color(0xFF2DD4BF) else Color(0xFFE2E8F0)),
+                    .background(MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, null, tint = if (isChecked || isSpecial) Color.White else Color.Gray, modifier = Modifier.size(20.dp))
+                Icon(
+                    icon,
+                    null,
+                    tint = if (isChecked || isSpecial) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }
