@@ -1,12 +1,21 @@
 package com.example.campus.presentation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -60,6 +69,7 @@ private fun Preview() {
         {}
     )
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -69,287 +79,333 @@ fun HomeScreen(
     onNavigateToLessons: () -> Unit = {},
     onNavigateToStatus: () -> Unit = {}
 ) {
-    val lightGray = Color(0xFFF8FAFC)
-    val primaryBlue = Color(0xFF003D95)
-    val accentTeal = Color(0xFF2DD4BF)
+    val primaryBlue = MaterialTheme.colorScheme.primary
+    val accentTeal = MaterialTheme.colorScheme.tertiary
+    val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
     
     var visible by rememberSaveable { mutableStateOf(false) }
     
-    LaunchedEffect(user) {
+    LaunchedEffect(Unit) {
         visible = true
     }
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(800)) + slideInVertically(tween(800)) { it / 4 }
     ) {
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "XUSH KELIBSIZ, ${user.FullName
-                    .split(" ")
-                    .firstOrNull()?.uppercase() ?: "USER"}",
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = Color.Gray,
-                    letterSpacing = 1.sp
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "XUSH KELIBSIZ, ${user.FullName
+                        .split(" ")
+                        .firstOrNull()?.uppercase() ?: "USER"}",
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f),
+                        letterSpacing = 1.sp
+                    )
                 )
-            )
-            Text(
-                text = buildAnnotatedString {
-                    append("Sizning Akademik\n")
-                    MaterialTheme.colorScheme.onBackground
-                    append("Atelyeingiz")
+                Text(
+                    text = buildAnnotatedString {
+                        append("Sizning Akademik\n")
+                        append("Atelyeingiz")
                     },
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontSize = 32.sp
+                    style = MaterialTheme.typography.headlineLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontSize = 32.sp
+                    )
                 )
-            )
-        }
+            }
 
             // Next Lesson Card
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column {
-                    Column(modifier = Modifier.padding(20.dp)) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(cardBg)
+                        .border(
+                            1.dp,
+                            Brush.verticalGradient(
+                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                            ),
+                            RoundedCornerShape(32.dp)
+                        )
+                ) {
+                    Column {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(accentTeal.copy(alpha = 0.2f))
+                                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    "NAVBATDAGI DARS",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = accentTeal
+                                    )
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                "Algorithm Design & Analysis",
+                                style = MaterialTheme.typography
+                                    .titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                "Professor Abdullayev F.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Default.AccessTime,
+                                    null,
+                                    tint = accentTeal,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    "14:30 - 16:00",
+                                    style = MaterialTheme.typography
+                                        .bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Spacer(modifier = Modifier.width(20.dp))
+                                Icon(
+                                    Icons.Default.DoorSliding,
+                                    null,
+                                    tint = accentTeal,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    "Room 402-B",
+                                    style = MaterialTheme.typography
+                                        .bodySmall.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(accentTeal.copy(alpha = 0.2f))
-                                .padding(horizontal = 12.dp, vertical = 4.dp)
+                                .fillMaxWidth()
+                                .height(120.dp)
+                                .background(accentTeal.copy(alpha = 0.4f))
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "NAVBATDAGI DARS",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = accentTeal
-                                )
+                                "CAMPUS",
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
+                                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
                             )
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            "Algorithm Design & Analysis",
-                            style = MaterialTheme.typography
-                                .titleLarge.copy(fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Yangi Ariza (Request) Card
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(primaryBlue.copy(alpha = 0.85f))
+                        .border(
+                            1.dp,
+                            Brush.verticalGradient(
+                                listOf(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f), Color.Transparent)
+                            ),
+                            RoundedCornerShape(24.dp)
                         )
+                        .clickable { onNavigateToAriza() }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.Description, null, tint = MaterialTheme.colorScheme.onPrimary)
+                        }
+                        Spacer(modifier = Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Yangi ariza", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Text("Akademik ma'lumotnoma va boshqalar", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                        }
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                }
+            }
+
+            // Grid Menu
+            item {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    MenuCard(
+                        title = "Yo'qlama",
+                        subtitle = "DAVOMAT TEKSHIRUVI",
+                        icon = Icons.Default.Security,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MenuCard(
+                        title = "Campus Library",
+                        subtitle = "RAQAMLI RESURSLAR",
+                        icon = Icons.AutoMirrored.Filled.LibraryBooks,
+                        color = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            item {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    MenuCard(
+                        "Online Lessons",
+                        "MASOFAVIY TA'LIM",
+                        Icons.Default.ChatBubble,
+                        MaterialTheme.colorScheme.tertiary,
+                        Modifier
+                            .weight(1f)
+                            .clickable { onNavigateToLessons() }
+                    )
+                    MenuCard(
+                        "Statistika",
+                        "O'ZLASHTIRISH KO'RSATKICHI",
+                        Icons.Default.TrackChanges,
+                        MaterialTheme.colorScheme.error,
+                        Modifier.weight(1f)
+                    )
+                }
+            }
+            // GPA Card
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(cardBg)
+                        .border(
+                            1.dp,
+                            Brush.verticalGradient(
+                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                            ),
+                            RoundedCornerShape(32.dp)
+                        )
+                ) {
+                    Column(modifier = Modifier.padding(24.dp)) {
                         Text(
-                            "Professor Abdullayev F.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Gray
+                            "AKADEMIK O'ZLASHTIRISH",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                letterSpacing = 1.sp
+                            )
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.AccessTime,
-                                null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
+                        Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                "14:30 - 16:00",
-                                style = MaterialTheme.typography
-                                    .bodySmall.copy(fontWeight = FontWeight.Bold)
+                                "4.8",
+                                style = MaterialTheme.typography.headlineLarge.copy(
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 48.sp
+                                ),
+                                color= MaterialTheme.colorScheme.onBackground
                             )
-                            Spacer(modifier = Modifier.width(20.dp))
-                            Icon(
-                                Icons.Default.DoorSliding,
-                                null,
-                                tint = MaterialTheme.colorScheme.tertiary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                "Room 402-B",
-                                style = MaterialTheme.typography
-                                    .bodySmall.copy(fontWeight = FontWeight.Bold)
+                                "Joriy GPA ko'rsatkichi",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(bottom = 8.dp)
                             )
                         }
-                    }
-                    // Placeholder for the illustration/image part of the card
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(Color(0xFF2D4F4F)) // Dark teal-ish from image
-                            .padding(16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "CAMPUS",
-                            color = Color.White.copy(alpha = 0.2f),
-                            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
-                        )
-                    }
-                }
-            }
-        }
-
-        // Yangi Ariza (Request) Card
-        item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .clickable { onNavigateToAriza() },
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = primaryBlue)
-            ) {
-                Row(
-                    modifier = Modifier.padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Description, null, tint = Color.White)
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Yangi ariza", color = Color.White, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                        Text("Akademik ma'lumotnoma va boshqalar", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
-                    }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White)
-                }
-            }
-        }
-
-        // Grid Menu
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MenuCard(
-                    title = "Yo'qlama",
-                    subtitle = "DAVOMAT TEKSHIRUVI",
-                    icon = Icons.Default.Security,
-                    color = Color(0xFF2DD4BF),
-                    modifier = Modifier.weight(1f)
-                )
-                MenuCard(
-                    title = "Campus Library",
-                    subtitle = "RAQAMLI RESURSLAR",
-                    icon = Icons.AutoMirrored.Filled.LibraryBooks,
-                    color = Color(0xFF6366F1),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                MenuCard(
-                    "Online Lessons",
-                    "MASOFAVIY TA'LIM",
-                    Icons.Default.ChatBubble,
-                    Color(0xFFF87171),
-                    Modifier
-                        .weight(1f)
-                        .clickable { onNavigateToLessons() }
-                )
-                MenuCard(
-                    "Statistika",
-                    "O'ZLASHTIRISH KO'RSATKICHI",
-                    Icons.Default.TrackChanges,
-                    Color(0xFF818CF8),
-                    Modifier.weight(1f)
-                )
-            }
-        }
-        // GPA Card
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(32.dp),
-                colors = CardDefaults
-                    .cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                elevation = CardDefaults
-                    .cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column(modifier = Modifier.padding(24.dp)) {
-                    Text(
-                        "AKADEMIK O'ZLASHTIRISH",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = primaryBlue,
-                            letterSpacing = 1.sp
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(
-                            "4.8",
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 48.sp
-                            ),
-                            color= MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            "Joriy GPA ko'rsatkichi",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Box(
-                        modifier = Modifier.fillMaxWidth()
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainer)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .fillMaxWidth(0.85f)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Box(
+                            modifier = Modifier.fillMaxWidth()
+                                .height(48.dp)
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(primaryBlue)
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
                         ) {
-                            Text(
-                                "Semestr yakuni: 85%",
-                                color = MaterialTheme.colorScheme.primary,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .fillMaxWidth(0.85f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(primaryBlue.copy(alpha = 0.9f))
+                                    .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "Semestr yakuni: 85%",
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                            }
+                            Icon(
+                                Icons.Default.Stars,
+                                null,
+                                tint = accentTeal,
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .padding(end = 12.dp)
                             )
                         }
-                        Icon(
-                            Icons.Default.Stars,
-                            null,
-                            tint = accentTeal,
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(end = 12.dp)
-                        )
                     }
                 }
             }
+            item { Spacer(modifier = Modifier.height(100.dp)) }
         }
-        item { Spacer(modifier = Modifier.height(24.dp)) }
     }
 }
 
-
 @Composable
 fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.height(160.dp),
-        shape = RoundedCornerShape(32.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1.0f,
+        label = "scale"
+    )
+
+    Box(
+        modifier = modifier
+            .height(160.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(RoundedCornerShape(32.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f))
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                ),
+                RoundedCornerShape(32.dp)
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = {}
+            ),
+        contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier.padding(16.dp).fillMaxSize(),
@@ -360,7 +416,7 @@ fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, m
                 modifier = Modifier
                     .size(56.dp)
                     .clip(CircleShape)
-                    .background(color.copy(alpha = 0.2f)),
+                    .background(color.copy(alpha = 0.15f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, null, tint = color, modifier = Modifier.size(28.dp))
@@ -369,15 +425,13 @@ fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, m
             Text(
                 title,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.secondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
-
-

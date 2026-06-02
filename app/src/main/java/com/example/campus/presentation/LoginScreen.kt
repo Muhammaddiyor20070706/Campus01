@@ -1,7 +1,12 @@
 package com.example.campus.presentation
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,14 +42,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
@@ -68,15 +76,15 @@ import kotlinx.coroutines.launch
 private fun Preview() {
     LoginScreen {}
 }
+
 @Composable
 fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     
-    val primaryBlue = Color(0xFF003D95)
-    val accentTeal = Color(0xFF2DD4BF)
-    val fieldBg = Color(0xFFF3F4F6)
-    val lightGray = Color(0xFFF8FAFC)
+    val primaryBlue = MaterialTheme.colorScheme.primary
+    val accentTeal = MaterialTheme.colorScheme.tertiary
+    val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
     
     var login by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -85,266 +93,283 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
     val roomDatabase = AppDatabase.getDatabase(context)
     val userDao = roomDatabase.userDao()
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(lightGray)
-            .padding(16.dp),
-        contentAlignment = Alignment.Center
+    var visible by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        visible = true
+    }
+
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(1000)) + slideInVertically(tween(1000)) { it / 2 }
     ) {
-        Card(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight(),
-            shape = RoundedCornerShape(40.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
+            Box(
                 modifier = Modifier
-                    .padding(24.dp)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.Start
-            ) {
-                // Logo Header
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.School,
-                        contentDescription = null,
-                        tint = primaryBlue,
-                        modifier = Modifier.size(32.dp)
+                    .fillMaxWidth()
+                    .wrapContentHeight()
+                    .clip(RoundedCornerShape(40.dp))
+                    .background(cardBg)
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                        ),
+                        RoundedCornerShape(40.dp)
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    // Logo Header
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.School,
+                            contentDescription = null,
+                            tint = primaryBlue,
+                            modifier = Modifier.size(32.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Scholar Flow",
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = primaryBlue
+                            )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(48.dp))
+
                     Text(
-                        text = "Scholar Flow",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = primaryBlue
+                        text = "XUSH KELIBSIZ!",
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            color = accentTeal,
+                            letterSpacing = 1.sp
                         )
                     )
-                }
 
-                Spacer(modifier = Modifier.height(48.dp))
-
-                Text(
-                    text = "XUSH KELIBSIZ!",
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = accentTeal,
-                        letterSpacing = 1.sp
-                    )
-                )
-
-                Text(
-                    text = "Tizimga kirish",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = Color.Black,
-                        fontSize = 36.sp
-                    )
-                )
-
-                Text(
-                    text = "O'quv jarayonini boshqarish uchun hisobingizga kiring.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.Gray.copy(alpha = 0.8f),
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // Talaba ID Field
-                Text(
-                    text = "Talaba ID",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.Black.copy(alpha = 0.7f),
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-                CustomLoginField(
-                    value = login,
-                    onValueChange = { login = it },
-                    placeholder = "Masalan: 2110045",
-                    icon = Icons.Default.Badge,
-                    containerColor = fieldBg
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Password Field
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
                     Text(
-                        text = "Parol",
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.Black.copy(alpha = 0.7f)
-                    )
-                    Text(
-                        text = "Forgot password?",
-                        style = MaterialTheme.typography.bodySmall.copy(
+                        text = "Tizimga kirish",
+                        style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Bold,
-                            color = primaryBlue
-                        ),
-                        modifier = Modifier.clickable { /* Handle forgot password */ }
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontSize = 36.sp
+                        )
                     )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-                CustomLoginField(
-                    value = password,
-                    onValueChange = { password = it },
-                    placeholder = "••••••••",
-                    icon = Icons.Default.Work,
-                    isPassword = true,
-                    passwordVisible = passwordVisible,
-                    onTogglePassword = { passwordVisible = !passwordVisible },
-                    containerColor = fieldBg
-                )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                    Text(
+                        text = "O'quv jarayonini boshqarish uchun hisobingizga kiring.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
 
-                // Login Button
-                Button(
-                    onClick = {
-                        val db = Firebase.firestore
-                        db.collection("Users")
-                            .get()
-                            .addOnSuccessListener { result ->
-                                var found = false
-                                for (document in result) {
-                                    if (document.data["Login"].toString() == login &&
-                                        document.data["password"].toString() == password
-                                    ) {
-                                        found = true
-                                        val user = UserModel(
-                                            FullName = document.data["FullName"].toString(),
-                                            Fakultet = document.data["Fakultet"].toString(),
-                                            Guruh = document.data["Guruh"].toString(),
-                                            Qavat = document.data["Qavat"].toString(),
-                                            Xona = document.data["Xona"].toString(),
-                                            password = document.data["password"].toString(),
-                                            Login = document.data["Login"].toString(),
-                                            AccesLevel = document.data["AccesLevel"].toString().toIntOrNull() ?: 0
-                                        )
+                    Spacer(modifier = Modifier.height(32.dp))
 
-                                        scope.launch {
-                                            Toast.makeText(context, "Xush kelibsiz ${user.FullName}", Toast.LENGTH_LONG).show()
-                                            userDao.insertUser(user)
-                                            onLoginSuccess(user)
+                    // Talaba ID Field
+                    Text(
+                        text = "Talaba ID",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    CustomLoginField(
+                        value = login,
+                        onValueChange = { login = it },
+                        placeholder = "Masalan: 2110045",
+                        icon = Icons.Default.Badge,
+                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // Password Field
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Parol",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                        )
+                        Text(
+                            text = "Forgot password?",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = primaryBlue
+                            ),
+                            modifier = Modifier.clickable { /* Handle forgot password */ }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    CustomLoginField(
+                        value = password,
+                        onValueChange = { password = it },
+                        placeholder = "••••••••",
+                        icon = Icons.Default.Work,
+                        isPassword = true,
+                        passwordVisible = passwordVisible,
+                        onTogglePassword = { passwordVisible = !passwordVisible },
+                        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                    )
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    // Login Button
+                    Button(
+                        onClick = {
+                            val db = Firebase.firestore
+                            db.collection("Users")
+                                .get()
+                                .addOnSuccessListener { result ->
+                                    var found = false
+                                    for (document in result) {
+                                        if (document.data["Login"].toString() == login &&
+                                            document.data["password"].toString() == password
+                                        ) {
+                                            found = true
+                                            val user = UserModel(
+                                                FullName = document.data["FullName"].toString(),
+                                                Fakultet = document.data["Fakultet"].toString(),
+                                                Guruh = document.data["Guruh"].toString(),
+                                                Qavat = document.data["Qavat"].toString(),
+                                                Xona = document.data["Xona"].toString(),
+                                                password = document.data["password"].toString(),
+                                                Login = document.data["Login"].toString(),
+                                                AccesLevel = document.data["AccesLevel"].toString().toIntOrNull() ?: 0
+                                            )
+
+                                            scope.launch {
+                                                Toast.makeText(context, "Xush kelibsiz ${user.FullName}", Toast.LENGTH_LONG).show()
+                                                userDao.insertUser(user)
+                                                onLoginSuccess(user)
+                                            }
+                                            break
                                         }
-                                        break
+                                    }
+                                    if (!found) {
+                                        Toast.makeText(context, "Login yoki parol xato", Toast.LENGTH_LONG).show()
                                     }
                                 }
-                                if (!found) {
-                                    Toast.makeText(context, "Login yoki parol xato", Toast.LENGTH_LONG).show()
+                                .addOnFailureListener {
+                                    scope.launch {
+                                        Toast.makeText(context, "Xatolik $it", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
-                            }
-                            .addOnFailureListener {
-                                scope.launch {
-                                    Toast.makeText(context, "Xatolik $it", Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(64.dp),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = primaryBlue,
-                        contentColor = Color.White
-                    ),
-                    enabled = login.isNotEmpty() && password.isNotEmpty()
-                ) {
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp),
+                        shape = RoundedCornerShape(32.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = primaryBlue,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        ),
+                        enabled = login.isNotEmpty() && password.isNotEmpty()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "Kirish",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    // Footer
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "Kirish",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                            text = buildAnnotatedString {
+                                append("Hisobingiz yo'qmi? ")
+                                withStyle(style = SpanStyle(color = primaryBlue, fontWeight = FontWeight.Bold)) {
+                                    append("Ro'yxatdan o'tish")
+                                }
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.clickable { /* Handle Registration */ }
                         )
                     }
-                }
 
-                Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(32.dp))
 
-                // Footer
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = buildAnnotatedString {
-                            append("Hisobingiz yo'qmi? ")
-                            withStyle(style = SpanStyle(color = primaryBlue, fontWeight = FontWeight.Bold)) {
-                                append("Ro'yxatdan o'tish")
-                            }
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.Gray,
-                        modifier = Modifier.clickable { /* Handle Registration */ }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // Status Badge
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(accentTeal.copy(alpha = 0.2f))
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(accentTeal)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "TIZIM HOLATI: FAOL",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = accentTeal
+                    // Status Badge
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(accentTeal.copy(alpha = 0.2f))
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(accentTeal)
                             )
-                        )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "TIZIM HOLATI: FAOL",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = accentTeal
+                                )
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        // Floating Help Button
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp)
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(Color.White)
-                .clickable { /* Handle help */ }
-                .padding(8.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.Help,
-                contentDescription = "Help",
-                tint = primaryBlue,
-                modifier = Modifier.size(32.dp)
-            )
+            // Floating Help Button
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), CircleShape)
+                    .clickable { /* Handle help */ }
+                    .padding(8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Help,
+                    contentDescription = "Help",
+                    tint = primaryBlue,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
     }
 }
@@ -366,14 +391,14 @@ fun CustomLoginField(
         placeholder = {
             Text(
                 text = placeholder,
-                color = Color.Gray.copy(alpha = 0.4f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
             )
         },
         leadingIcon = {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.Gray.copy(alpha = 0.6f),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 modifier = Modifier.size(20.dp)
             )
         },
@@ -383,7 +408,7 @@ fun CustomLoginField(
                     Icon(
                         imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
                         contentDescription = null,
-                        tint = Color.Gray.copy(alpha = 0.6f),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -391,7 +416,8 @@ fun CustomLoginField(
         } else null,
         modifier = Modifier
             .fillMaxWidth()
-            .height(60.dp),
+            .height(60.dp)
+            .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
         visualTransformation = if (isPassword && !passwordVisible) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = if (isPassword) KeyboardType.Password else KeyboardType.Text),
@@ -401,8 +427,8 @@ fun CustomLoginField(
             disabledContainerColor = containerColor,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
-            focusedTextColor = Color.Black,
-            unfocusedTextColor = Color.Black
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
         ),
         singleLine = true
     )

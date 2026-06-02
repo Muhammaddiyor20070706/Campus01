@@ -24,9 +24,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
-private fun full() {
+private fun Full() {
     AppTheme() {
         App()
     }
