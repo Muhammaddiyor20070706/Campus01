@@ -75,6 +75,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.res.stringResource
 import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
 import com.example.campus.R
@@ -147,7 +148,7 @@ fun App() {
                     CenterAlignedTopAppBar(
                         title = {
                             Text(
-                                "Schooler flow",
+                                stringResource(R.string.scholar_flow),
                                 color = MaterialTheme.colorScheme.onBackground
                             )
                         },

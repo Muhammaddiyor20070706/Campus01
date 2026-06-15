@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
+import androidx.compose.ui.res.stringResource
+import com.example.campus.R
 import com.example.campus.Data.ArizaModel
 import com.example.campus.Data.UserModel
 
@@ -102,9 +104,10 @@ fun HomeScreen(
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "XUSH KELIBSIZ, ${user.FullName
-                        .split(" ")
-                        .firstOrNull()?.uppercase() ?: "USER"}",
+                    text = stringResource(
+                        R.string.welcome_user_caps,
+                        user.FullName.split(" ").firstOrNull()?.uppercase() ?: stringResource(R.string.default_user)
+                    ),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f),
@@ -112,10 +115,7 @@ fun HomeScreen(
                     )
                 )
                 Text(
-                    text = buildAnnotatedString {
-                        append("Sizning Akademik\n")
-                        append("Atelyeingiz")
-                    },
+                    text = stringResource(R.string.academic_studio),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onBackground,
@@ -148,7 +148,7 @@ fun HomeScreen(
                                     .padding(horizontal = 12.dp, vertical = 4.dp)
                             ) {
                                 Text(
-                                    "NAVBATDAGI DARS",
+                                    stringResource(R.string.next_lesson),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = accentTeal
@@ -157,13 +157,13 @@ fun HomeScreen(
                             }
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                "Algorithm Design & Analysis",
+                                stringResource(R.string.algorithm_design),
                                 style = MaterialTheme.typography
                                     .titleLarge.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                "Professor Abdullayev F.",
+                                stringResource(R.string.professor_name),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -177,7 +177,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "14:30 - 16:00",
+                                    stringResource(R.string.lesson_time),
                                     style = MaterialTheme.typography
                                         .bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
@@ -191,7 +191,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "Room 402-B",
+                                    stringResource(R.string.room_number),
                                     style = MaterialTheme.typography
                                         .bodySmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurface
@@ -207,7 +207,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "CAMPUS",
+                                stringResource(R.string.campus_caps),
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
                                 style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
                             )
@@ -247,8 +247,8 @@ fun HomeScreen(
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Yangi ariza", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                            Text("Akademik ma'lumotnoma va boshqalar", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.new_request), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                            Text(stringResource(R.string.request_desc), color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
                         }
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
                     }
@@ -259,15 +259,15 @@ fun HomeScreen(
             item {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     MenuCard(
-                        title = "Yo'qlama",
-                        subtitle = "DAVOMAT TEKSHIRUVI",
+                        title = stringResource(R.string.attendance),
+                        subtitle = stringResource(R.string.attendance_check),
                         icon = Icons.Default.Security,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
                     MenuCard(
-                        title = "Campus Library",
-                        subtitle = "RAQAMLI RESURSLAR",
+                        title = stringResource(R.string.campus_library),
+                        subtitle = stringResource(R.string.digital_resources),
                         icon = Icons.AutoMirrored.Filled.LibraryBooks,
                         color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f)
@@ -277,8 +277,8 @@ fun HomeScreen(
             item {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     MenuCard(
-                        "Online Lessons",
-                        "MASOFAVIY TA'LIM",
+                        stringResource(R.string.online_lessons),
+                        stringResource(R.string.remote_learning),
                         Icons.Default.ChatBubble,
                         MaterialTheme.colorScheme.tertiary,
                         Modifier
@@ -286,8 +286,8 @@ fun HomeScreen(
                             .clickable { onNavigateToLessons() }
                     )
                     MenuCard(
-                        "Statistika",
-                        "O'ZLASHTIRISH KO'RSATKICHI",
+                        stringResource(R.string.statistics),
+                        stringResource(R.string.performance_indicator),
                         Icons.Default.TrackChanges,
                         MaterialTheme.colorScheme.error,
                         Modifier.weight(1f)
@@ -311,7 +311,7 @@ fun HomeScreen(
                 ) {
                     Column(modifier = Modifier.padding(24.dp)) {
                         Text(
-                            "AKADEMIK O'ZLASHTIRISH",
+                            stringResource(R.string.academic_performance),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -321,7 +321,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                "4.8",
+                                stringResource(R.string.gpa_value),
                                 style = MaterialTheme.typography.headlineLarge.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 48.sp
@@ -330,7 +330,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                "Joriy GPA ko'rsatkichi",
+                                stringResource(R.string.current_gpa),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 8.dp)
@@ -353,7 +353,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    "Semestr yakuni: 85%",
+                                    stringResource(R.string.semester_end),
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                                 )

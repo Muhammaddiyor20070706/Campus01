@@ -70,6 +70,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.res.stringResource
 import com.example.campus.Data.UserModel
 import com.example.campus.R
 import kotlinx.coroutines.launch
@@ -120,7 +121,7 @@ fun ParametrlarScreen(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
-                        contentDescription = "Profile Picture",
+                        contentDescription = stringResource(R.string.profile_picture_desc),
                         modifier = Modifier.clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
@@ -156,7 +157,7 @@ fun ParametrlarScreen(
                     color = primary
                 )
                 Text(
-                    text = "Student ID: #SF-2024-8891",
+                    text = stringResource(R.string.student_id_format),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.secondary.copy(.7f)
                 )
@@ -187,7 +188,7 @@ fun ParametrlarScreen(
 
                         Column(modifier = Modifier.padding(24.dp)) {
                             Text(
-                                "ACADEMIC PATH",
+                                stringResource(R.string.academic_path),
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = Color.Gray,
@@ -196,7 +197,7 @@ fun ParametrlarScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "Computer Science",
+                                stringResource(R.string.computer_science),
                                 style = MaterialTheme.typography.titleLarge.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = primary
@@ -204,7 +205,7 @@ fun ParametrlarScreen(
                                 )
                             )
                             Text(
-                                "Year 3 • Undergraduate",
+                                stringResource(R.string.year_3_undergrad),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.secondary.copy(.7f)
                             )
@@ -216,12 +217,12 @@ fun ParametrlarScreen(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 AcademicStat(
-                                    "CURRENT GPA",
-                                    "4.8"
+                                    stringResource(R.string.current_gpa_label),
+                                    stringResource(R.string.gpa_value)
                                 )
                                 AcademicStat(
-                                    "CREDITS EARNED",
-                                    "92"
+                                    stringResource(R.string.credits_earned_label),
+                                    stringResource(R.string.credits_value)
                                 )
                             }
                         }
@@ -232,7 +233,7 @@ fun ParametrlarScreen(
 
             // Account Settings Section
             item {
-                SectionHeader("ACCOUNT SETTINGS")
+                SectionHeader(stringResource(R.string.account_settings))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -249,28 +250,28 @@ fun ParametrlarScreen(
                     Column(modifier = Modifier.padding(8.dp)) {
                         ProfileSettingItem(
                             Icons.Default.Person,
-                            "Edit Profile",
+                            stringResource(R.string.edit_profile),
                             onclick = {
-                                title = "Edit Profile"
+                                title = context.getString(R.string.edit_profile)
                                 content = { EditProfileContent() }
                                 showDialog = true
                             }
                         )
                         ProfileSettingItem(
                             Icons.Default.Notifications,
-                            "Notification Preferences",
+                            stringResource(R.string.notification_preferences),
                             onclick = {
-                                title = "Notifications"
-                                content = { SimpleDialogText("Manage your app notifications here.") }
+                                title = context.getString(R.string.notifications_title)
+                                content = { SimpleDialogText(stringResource(R.string.manage_notifications_desc)) }
                                 showDialog = true
                             }
                         )
                         ProfileSettingItem(
                             Icons.Default.Security,
-                            "Privacy & Security",
+                            stringResource(R.string.privacy_security),
                             onclick = {
-                                title = "Privacy & Security"
-                                content = { SimpleDialogText("Security settings and password management.") }
+                                title = context.getString(R.string.privacy_security)
+                                content = { SimpleDialogText(stringResource(R.string.privacy_security_desc)) }
                                 showDialog = true
                             }
                         )
@@ -279,7 +280,7 @@ fun ParametrlarScreen(
             }
             // Institutional Section
             item {
-                SectionHeader("INSTITUTIONAL")
+                SectionHeader(stringResource(R.string.institutional))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -296,28 +297,28 @@ fun ParametrlarScreen(
                     Column(modifier = Modifier.padding(8.dp)) {
                         ProfileSettingItem(
                             Icons.Default.Description,
-                            "University Documents",
+                            stringResource(R.string.university_documents),
                             onclick = {
-                                title = "Documents"
-                                content = { SimpleDialogText("Access your official university records.") }
+                                title = context.getString(R.string.documents_title)
+                                content = { SimpleDialogText(stringResource(R.string.access_records_desc)) }
                                 showDialog = true
                             }
                         )
                         ProfileSettingItem(
                             Icons.AutoMirrored.Filled.MenuBook,
-                            "Student Handbook",
+                            stringResource(R.string.student_handbook),
                             onclick = {
-                                title = "Handbook"
-                                content = { SimpleDialogText("Rules and regulations for students.") }
+                                title = context.getString(R.string.handbook_title)
+                                content = { SimpleDialogText(stringResource(R.string.rules_regulations_desc)) }
                                 showDialog = true
                             }
                         )
                         ProfileSettingItem(
                             Icons.AutoMirrored.Filled.Help,
-                            "Contact Support",
+                            stringResource(R.string.contact_support),
                             onclick = {
-                                title = "Support"
-                                content = { SimpleDialogText("Need help? Contact our support team.") }
+                                title = context.getString(R.string.support_title)
+                                content = { SimpleDialogText(stringResource(R.string.contact_support_desc)) }
                                 showDialog = true
                             }
                         )
@@ -328,7 +329,7 @@ fun ParametrlarScreen(
             item {
                 Button(
                     onClick = { 
-                        title = "Logout"
+                        title = context.getString(R.string.logout)
                         content = { LogoutDialogContent { showDialog = false } }
                         showDialog = true 
                     },
@@ -346,7 +347,7 @@ fun ParametrlarScreen(
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
-                        "Logout",
+                        stringResource(R.string.logout),
                         style = MaterialTheme.typography
                             .titleMedium.copy(fontWeight = FontWeight.Bold)
                     )
@@ -354,7 +355,7 @@ fun ParametrlarScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    "SCHOLAR FLOW V4.2.0 INSTITUTIONAL BUILD",
+                    stringResource(R.string.build_info),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary.copy(.7f),
                     letterSpacing = 1.sp
@@ -376,12 +377,12 @@ fun ParametrlarScreen(
 @Composable
 fun EditProfileContent() {
     Column(modifier = Modifier.padding(16.dp)) {
-        Text("Full Name: MILLAJONOV", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.fullname_label, "MILLAJONOV"), style = MaterialTheme.typography.bodyLarge)
         Spacer(modifier = Modifier.height(8.dp))
-        Text("Faculty: Computer Science", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.faculty_label, "Computer Science"), style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = { }, modifier = Modifier.fillMaxWidth()) {
-            Text("Update Info")
+            Text(stringResource(R.string.update_info))
         }
     }
 }
@@ -398,15 +399,15 @@ fun SimpleDialogText(text: String) {
 @Composable
 fun LogoutDialogContent(onCancel: () -> Unit) {
     Column(modifier = Modifier.padding(16.dp)) {
-        Text("Are you sure you want to logout?")
+        Text(stringResource(R.string.logout_confirmation))
         Spacer(modifier = Modifier.height(24.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onCancel) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = { /* Handle actual logout */ }) {
-                Text("Logout")
+                Text(stringResource(R.string.logout))
             }
         }
     }

@@ -56,6 +56,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.example.campus.R
 import com.example.campus.Data.UserModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,7 +85,7 @@ fun StatusScreen(
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    "STUDENT PORTAL",
+                    stringResource(R.string.student_portal),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -91,7 +93,7 @@ fun StatusScreen(
                     )
                 )
                 Text(
-                    "Application Status",
+                    stringResource(R.string.application_status),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -122,14 +124,14 @@ fun StatusScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "Summer\nInternship Grant",
+                                    stringResource(R.string.summer_internship_grant),
                                     style = MaterialTheme
                                         .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                     color= MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    "Application ID: #SF-2024-0012",
+                                    stringResource(R.string.application_id_label),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -141,7 +143,7 @@ fun StatusScreen(
                                     .padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
                                 Text(
-                                    "IN\nREVIEW",
+                                    stringResource(R.string.in_review),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -159,8 +161,8 @@ fun StatusScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             StatusStep(
-                                "Tyutor",
-                                "VERIFIED",
+                                stringResource(R.string.tyutor),
+                                stringResource(R.string.verified),
                                 Icons.Default.CheckCircle,
                                 MaterialTheme.colorScheme.primary,
                                 true
@@ -169,8 +171,8 @@ fun StatusScreen(
                                 .height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
                             )
                             StatusStep(
-                                "Dekan",
-                                "IN PROGRESS",
+                                stringResource(R.string.dekan),
+                                stringResource(R.string.in_progress),
                                 Icons.Default.Sync,
                                 MaterialTheme.colorScheme.primary,
                                 true
@@ -178,8 +180,8 @@ fun StatusScreen(
                             Box(modifier = Modifier.weight(1f)
                                 .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
                             StatusStep(
-                                "Rektor",
-                                "PENDING",
+                                stringResource(R.string.rektor),
+                                stringResource(R.string.pending),
                                 Icons.Default.HourglassEmpty,
                                 MaterialTheme.colorScheme.outlineVariant,
                                 false
@@ -196,16 +198,14 @@ fun StatusScreen(
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
-                                    "LATEST COMMENT",
+                                    stringResource(R.string.latest_comment),
                                     style = MaterialTheme.typography
                                         .labelSmall.copy(fontWeight = FontWeight.Bold),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    "\"Document 4B requires a clearer scan. " +
-                                            "Please update the internship proposal section by Friday.\"" +
-                                            " — Dean's Office",
+                                    stringResource(R.string.comment_text),
                                     style = MaterialTheme.typography
                                         .bodySmall.copy(fontStyle = FontStyle.Italic),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -238,7 +238,7 @@ fun StatusScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Library",
+                                stringResource(R.string.library),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -252,14 +252,14 @@ fun StatusScreen(
                         Spacer(modifier = Modifier.height(16.dp))
 
                         LibraryItem(
-                            "Advanced Algorithm Design",
-                            "Due in 3 days",
+                            stringResource(R.string.advanced_algorithm),
+                            stringResource(R.string.due_in_3_days),
                             0.7f,
                             MaterialTheme.colorScheme.error
                         )
                         LibraryItem(
-                            "Digital Governance 101",
-                            "Due in 14 days",
+                            stringResource(R.string.digital_governance),
+                            stringResource(R.string.due_in_14_days),
                             0.3f,
                             MaterialTheme.colorScheme.tertiary
                         )
@@ -277,7 +277,7 @@ fun StatusScreen(
                             )
                         ) {
                             Text(
-                                "Browse Catalog",
+                                stringResource(R.string.browse_catalog),
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -302,19 +302,19 @@ fun StatusScreen(
                 ) {
                     Column(modifier = Modifier.padding(24.dp)) {
                         Text(
-                            "Recent Attendance",
+                            stringResource(R.string.recent_attendance),
                             style = MaterialTheme.typography
                                 .titleLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "Your current average: ",
+                                stringResource(R.string.current_average_label),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                "94%",
+                                stringResource(R.string.average_94),
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -326,7 +326,7 @@ fun StatusScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                "ON TRACK",
+                                stringResource(R.string.on_track),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold
@@ -339,13 +339,13 @@ fun StatusScreen(
                         // Attendance Grid
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             AttendanceDay(
-                                "MON",
+                                stringResource(R.string.mon),
                                 Icons.Default.Check,
                                 true,
                                 Modifier.weight(1f)
                             )
                             AttendanceDay(
-                                "TUE",
+                                stringResource(R.string.tue),
                                 Icons.Default.Check,
                                 true,
                                 Modifier.weight(1f)
@@ -357,14 +357,14 @@ fun StatusScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             AttendanceDay(
-                                "WED",
+                                stringResource(R.string.wed),
                                 Icons.Default.CalendarMonth,
                                 true,
                                 Modifier.weight(1f),
                                 isSpecial = true
                             )
                             AttendanceDay(
-                                "THU",
+                                stringResource(R.string.thu),
                                 Icons.Default.Minimize,
                                 false,
                                 Modifier.weight(1f)
@@ -376,13 +376,13 @@ fun StatusScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             AttendanceDay(
-                                "FRI",
+                                stringResource(R.string.fri),
                                 Icons.Default.Minimize,
                                 false,
                                 Modifier.weight(1f)
                             )
                             AttendanceDay(
-                                "SAT",
+                                stringResource(R.string.sat),
                                 Icons.Default.Inbox,
                                 false,
                                 Modifier.weight(1f)
@@ -391,7 +391,7 @@ fun StatusScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             AttendanceDay(
-                                "SUN",
+                                stringResource(R.string.sun),
                                 Icons.Default.Inbox,
                                 false,
                                 Modifier.width(110.dp)

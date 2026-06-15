@@ -65,6 +65,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.example.campus.R
 import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
 import com.google.firebase.Firebase
@@ -141,7 +143,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Scholar Flow",
+                            text = stringResource(R.string.scholar_flow),
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = primaryBlue
@@ -152,7 +154,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     Spacer(modifier = Modifier.height(48.dp))
 
                     Text(
-                        text = "XUSH KELIBSIZ!",
+                        text = stringResource(R.string.welcome_caps),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.ExtraBold,
                             color = accentTeal,
@@ -161,7 +163,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     )
 
                     Text(
-                        text = "Tizimga kirish",
+                        text = stringResource(R.string.sign_in),
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -170,7 +172,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     )
 
                     Text(
-                        text = "O'quv jarayonini boshqarish uchun hisobingizga kiring.",
+                        text = stringResource(R.string.login_description),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp)
@@ -180,7 +182,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
 
                     // Talaba ID Field
                     Text(
-                        text = "Talaba ID",
+                        text = stringResource(R.string.student_id),
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         modifier = Modifier.padding(bottom = 8.dp)
@@ -188,7 +190,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     CustomLoginField(
                         value = login,
                         onValueChange = { login = it },
-                        placeholder = "Masalan: 2110045",
+                        placeholder = stringResource(R.string.example_id),
                         icon = Icons.Default.Badge,
                         containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
                     )
@@ -202,12 +204,12 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Parol",
+                            text = stringResource(R.string.password),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         )
                         Text(
-                            text = "Forgot password?",
+                            text = stringResource(R.string.forgot_password),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = primaryBlue
@@ -219,7 +221,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     CustomLoginField(
                         value = password,
                         onValueChange = { password = it },
-                        placeholder = "••••••••",
+                        placeholder = stringResource(R.string.password_placeholder),
                         icon = Icons.Default.Work,
                         isPassword = true,
                         passwordVisible = passwordVisible,
@@ -254,7 +256,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                                             )
 
                                             scope.launch {
-                                                Toast.makeText(context, "Xush kelibsiz ${user.FullName}", Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, context.getString(R.string.welcome_user, user.FullName), Toast.LENGTH_LONG).show()
                                                 userDao.insertUser(user)
                                                 onLoginSuccess(user)
                                             }
@@ -262,12 +264,12 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                                         }
                                     }
                                     if (!found) {
-                                        Toast.makeText(context, "Login yoki parol xato", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, context.getString(R.string.login_error), Toast.LENGTH_LONG).show()
                                     }
                                 }
                                 .addOnFailureListener {
                                     scope.launch {
-                                        Toast.makeText(context, "Xatolik $it", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.error_message, it.toString()), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                         },
@@ -286,7 +288,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "Kirish",
+                                text = stringResource(R.string.login_button),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontWeight = FontWeight.Bold
                                 )
@@ -309,9 +311,9 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     ) {
                         Text(
                             text = buildAnnotatedString {
-                                append("Hisobingiz yo'qmi? ")
+                                append(stringResource(R.string.no_account))
                                 withStyle(style = SpanStyle(color = primaryBlue, fontWeight = FontWeight.Bold)) {
-                                    append("Ro'yxatdan o'tish")
+                                    append(stringResource(R.string.register))
                                 }
                             },
                             style = MaterialTheme.typography.bodyMedium,
@@ -339,7 +341,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "TIZIM HOLATI: FAOL",
+                                text = stringResource(R.string.system_status_active),
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = accentTeal
@@ -365,7 +367,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Help,
-                    contentDescription = "Help",
+                    contentDescription = stringResource(R.string.help_desc),
                     tint = primaryBlue,
                     modifier = Modifier.size(32.dp)
                 )

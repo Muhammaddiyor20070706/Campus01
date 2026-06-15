@@ -56,6 +56,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.example.campus.R
 import com.example.campus.Data.UserModel
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
@@ -80,7 +82,7 @@ fun ArizaScreen(
     var reason by rememberSaveable { mutableStateOf("") }
     var departure by rememberSaveable { mutableStateOf("") }
     var returnDate by rememberSaveable { mutableStateOf("") }
-    var contact by rememberSaveable { mutableStateOf("+998 ") }
+    var contact by rememberSaveable { mutableStateOf(context.getString(R.string.default_phone_prefix)) }
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -114,7 +116,7 @@ fun ArizaScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 Column {
                     Text(
-                        text = "Exit Request",
+                        text = stringResource(R.string.exit_request),
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif
@@ -122,7 +124,7 @@ fun ArizaScreen(
                         color = primary
                     )
                     Text(
-                        text = "Room ${User.Xona} •Qavat ${User.Qavat} \n ${User.FullName}",
+                        text = stringResource(R.string.room_floor_user, User.Xona, User.Qavat, User.FullName),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontFamily = FontFamily.Serif
@@ -148,21 +150,21 @@ fun ArizaScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         RequestSection(
                             icon = Icons.Default.LocationOn,
-                            title = "Destination Details",
+                            title = stringResource(R.string.destination_details),
                             color = sectionTitleColor
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 CustomTextField(
                                     value = destination,
                                     onValueChange = { destination = it },
-                                    placeholder = "Destination *",
+                                    placeholder = stringResource(R.string.destination_star),
                                     icon = "📌",
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
                                 )
                                 CustomTextField(
                                     value = reason,
                                     onValueChange = { reason = it },
-                                    placeholder = "Reason for leaving *",
+                                    placeholder = stringResource(R.string.reason_leaving_star),
                                     icon = "📝",
                                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
                                 )
@@ -190,7 +192,7 @@ fun ArizaScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         RequestSection(
                             icon = Icons.Default.CalendarMonth,
-                            title = "Travel Dates",
+                            title = stringResource(R.string.travel_dates),
                             color = sectionTitleColor
                         ) {
                             Row(
@@ -200,7 +202,7 @@ fun ArizaScreen(
                                 CustomTextField(
                                     value = departure,
                                     onValueChange = { departure = it },
-                                    placeholder = "Departure *",
+                                    placeholder = stringResource(R.string.departure_star),
                                     icon = "✈️",
                                     modifier = Modifier.weight(1f),
                                     readOnly = true,
@@ -209,7 +211,7 @@ fun ArizaScreen(
                                 CustomTextField(
                                     value = returnDate,
                                     onValueChange = { returnDate = it },
-                                    placeholder = "Return *",
+                                    placeholder = stringResource(R.string.return_star),
                                     icon = "🛬",
                                     modifier = Modifier.weight(1f),
                                     readOnly = true,
@@ -239,13 +241,13 @@ fun ArizaScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         RequestSection(
                             icon = Icons.Default.Phone,
-                            title = "Contact",
+                            title = stringResource(R.string.contact),
                             color = sectionTitleColor
                         ) {
                             CustomTextField(
                                 value = contact,
                                 onValueChange = { contact = it },
-                                placeholder = "Phone Number",
+                                placeholder = stringResource(R.string.phone_number),
                                 icon = "📱",
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                             )
@@ -284,7 +286,7 @@ fun ArizaScreen(
                     )
                 ) {
                     Text(
-                        text = "Send Request →",
+                        text = stringResource(R.string.send_request_arrow),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif

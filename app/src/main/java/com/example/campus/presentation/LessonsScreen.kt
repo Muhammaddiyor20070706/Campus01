@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.example.campus.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,7 +61,7 @@ fun LessonsScreen() {
             item {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    "LIVE NOW",
+                    stringResource(R.string.live_now),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = primaryBlue,
@@ -68,7 +69,7 @@ fun LessonsScreen() {
                     )
                 )
                 Text(
-                    "Scheduled\nSessions",
+                    stringResource(R.string.scheduled_sessions),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Bold,
                         color = primaryBlue,
@@ -102,7 +103,7 @@ fun LessonsScreen() {
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
-                                " ACTIVE MEETING",
+                                stringResource(R.string.active_meeting),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     color = Color.Red
@@ -111,12 +112,12 @@ fun LessonsScreen() {
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            "Advanced Quantum Mechanics: Particle Duality",
+                            stringResource(R.string.quantum_mechanics),
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            "Join Dr. Aria Thorne for the third lecture in the series focusing on wave-particle interactions and probability density functions.",
+                            stringResource(R.string.lecture_description),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.Gray
                         )
@@ -138,10 +139,10 @@ fun LessonsScreen() {
                                     .background(Color.Gray)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("+42", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                            Text(stringResource(R.string.plus_42), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                "Participants are waiting",
+                                stringResource(R.string.participants_waiting),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.Gray
                             )
@@ -159,7 +160,7 @@ fun LessonsScreen() {
                         ) {
                             Icon(Icons.Default.Videocam, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Join Live Lesson", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.join_live_lesson), fontWeight = FontWeight.Bold)
                         }
 
                         Spacer(modifier = Modifier.height(20.dp))
@@ -207,7 +208,7 @@ fun LessonsScreen() {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "Upcoming Today",
+                                stringResource(R.string.upcoming_today),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                             Icon(Icons.Default.CalendarToday, null, modifier = Modifier.size(20.dp))
@@ -215,19 +216,19 @@ fun LessonsScreen() {
                         Spacer(modifier = Modifier.height(16.dp))
 
                         UpcomingItem(
-                            "10:00 PM - 11:30 PM",
-                            "Digital Ethics & Data Sovereignty",
-                            "Prof. Marcus Chen"
+                            stringResource(R.string.time_10pm_1130pm),
+                            stringResource(R.string.digital_ethics),
+                            stringResource(R.string.prof_chen)
                         )
                         UpcomingItem(
-                            "12:15 PM - 01:45 PM",
-                            "Behavioral Economics Laboratory",
-                            "Dr. Sarah Jenkins"
+                            stringResource(R.string.time_1215pm_0145pm),
+                            stringResource(R.string.behavioral_economics),
+                            stringResource(R.string.dr_jenkins)
                         )
                         UpcomingItem(
-                            "03:00 PM - 04:30 PM",
-                            "Weekly Office Hours",
-                            "Open Session"
+                            stringResource(R.string.time_03pm_0430pm),
+                            stringResource(R.string.weekly_office_hours),
+                            stringResource(R.string.open_session)
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -242,14 +243,14 @@ fun LessonsScreen() {
                                 contentColor = primaryBlue
                             )
                         ) {
-                            Text("View Full Schedule", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.view_full_schedule), fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
             item {
                 Text(
-                    "ARCHIVE",
+                    stringResource(R.string.archive),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         color = primaryBlue,
@@ -257,7 +258,7 @@ fun LessonsScreen() {
                     )
                 )
                 Text(
-                    "Recorded & Materials",
+                    stringResource(R.string.recorded_materials),
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -306,21 +307,21 @@ fun LessonsScreen() {
                                         .padding(horizontal = 8.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        "RECENT",
+                                        stringResource(R.string.recent),
                                         color = Color.White,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "Recorded 2 days ago",
+                                    stringResource(R.string.recorded_2_days_ago),
                                     color = Color.White.copy(alpha = 0.7f),
                                     style = MaterialTheme.typography.labelSmall
                                 )
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "Sustainable Urban Planning: Vertical Forests",
+                                stringResource(R.string.sustainable_urban_planning),
                                 color = Color.White,
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                             )
@@ -337,7 +338,7 @@ fun LessonsScreen() {
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Text(
-                                    "72% Completed",
+                                    stringResource(R.string.percentage_completed),
                                     color = Color.White,
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -354,7 +355,7 @@ fun LessonsScreen() {
                                 ) {
                                     Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(16.dp))
                                     Text(
-                                        "Resume",
+                                        stringResource(R.string.resume),
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
                                     )
                                 }
@@ -368,15 +369,15 @@ fun LessonsScreen() {
             item {
                 MaterialItem(
                     Icons.Default.Description,
-                    "Lecture Notes: Q3 Intro",
-                    "PDF • 4.2 MB",
+                    stringResource(R.string.lecture_notes_q3),
+                    stringResource(R.string.pdf_info),
                 )
             }
             item {
                 MaterialItem(
                     Icons.Default.TableChart,
-                    "Dataset: Urban Heat Maps",
-                    "XLSX • 12.5 MB"
+                    stringResource(R.string.dataset_heat_maps),
+                    stringResource(R.string.xlsx_info)
                 )
             }
 
@@ -407,20 +408,20 @@ fun LessonsScreen() {
                     ) {
                         Column {
                             Text(
-                                "Semester\nProgress",
+                                stringResource(R.string.semester_progress),
                                 color = MaterialTheme.colorScheme.primary,
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
-                                    "12/15",
+                                    stringResource(R.string.watched_lessons_ratio),
                                     color = MaterialTheme.colorScheme.primary.copy(.7f),
                                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "Lessons\nWatched",
+                                    stringResource(R.string.lessons_watched),
                                     color = MaterialTheme.colorScheme.primary.copy(0.7f),
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -434,34 +435,34 @@ fun LessonsScreen() {
                                 strokeWidth = 8.dp,
                                 trackColor = Color.White.copy(alpha = 0.3f)
                             )
-                            Text("80%", color = primaryBlue, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.percentage_80), color = primaryBlue, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             }
             item {
                 Text(
-                    "Past Sessions Archive",
+                    stringResource(R.string.past_sessions_archive),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
             }
             // Archive items
             item {
                 ArchiveItem(
-                    "Macroeconomic Structures and Global Flow",
-                    "OCTOBER 24 • 1H 20M"
+                    stringResource(R.string.macroeconomic_structures),
+                    stringResource(R.string.october_24_info)
                 )
             }
             item {
                 ArchiveItem(
-                    "Introduction to Topological Data Analysis",
-                    "OCTOBER 22 • 58M"
+                    stringResource(R.string.topological_data_analysis),
+                    stringResource(R.string.october_22_info)
                 )
             }
             item {
                 ArchiveItem(
-                    "Ethics of AI in Modern Research",
-                    "OCTOBER 19 • 2H 05M"
+                    stringResource(R.string.ethics_ai_research),
+                    stringResource(R.string.october_19_info)
                 )
             }
             item { Spacer(Modifier.height(100.dp)) }
