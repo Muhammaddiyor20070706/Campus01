@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.example.campus"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.example.campus"
@@ -46,7 +46,6 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
 
     implementation(libs.androidx.media3.ui)
-    implementation(libs.androidx.media3.exoplayer.v151)
     implementation(libs.androidx.media3.common)
 
     implementation(libs.androidx.core.ktx)

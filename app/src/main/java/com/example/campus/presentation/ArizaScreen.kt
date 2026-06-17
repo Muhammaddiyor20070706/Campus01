@@ -1,18 +1,22 @@
 package com.example.campus.presentation
 
-import android.app.DatePickerDialog
-import android.os.Build
-import androidx.annotation.RequiresApi
+import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,14 +29,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,24 +54,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-import com.example.campus.R
 import com.example.campus.Data.UserModel
+import com.example.campus.R
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Calendar
 
-@RequiresApi(Build.VERSION_CODES.O)
+
+@Preview(showBackground = true)
+@Composable
+private fun Preview() {
+    ArizaScreen(
+        onBack = {},
+        User = UserModel(
+            Login = "",
+            FullName = "",
+            Fakultet = "",
+            Guruh = "",
+            Qavat = "",
+            Xona = "",
+            password = "",
+            AccesLevel = 0
+        )
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArizaScreen(
@@ -77,20 +102,29 @@ fun ArizaScreen(
     val context = LocalContext.current
     val calendar = Calendar.getInstance()
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
+    val defaultPhonePrefix = stringResource(R.string.default_phone_prefix)
 
     var destination by rememberSaveable { mutableStateOf("") }
     var reason by rememberSaveable { mutableStateOf("") }
     var departure by rememberSaveable { mutableStateOf("") }
     var returnDate by rememberSaveable { mutableStateOf("") }
-    var contact by rememberSaveable { mutableStateOf(context.getString(R.string.default_phone_prefix)) }
+    var contact by rememberSaveable { mutableStateOf(defaultPhonePrefix) }
+    var selectedRecipient by rememberSaveable { mutableStateOf("") }
+
+    val options = listOf(
+        stringResource(R.string.tyutor_option),
+        stringResource(R.string.dekan_option),
+        stringResource(R.string.qavat_sardori_option)
+    )
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
     }
 
+    @SuppressLint("DefaultLocale")
     fun showDatePicker(onDateSelected: (String) -> Unit) {
-        DatePickerDialog(
+        android.app.DatePickerDialog(
             context,
             { _, year, month, dayOfMonth ->
                 val formattedDate = String.format("%02d.%02d.%d", dayOfMonth, month + 1, year)
@@ -142,7 +176,10 @@ fun ArizaScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(24.dp)
                         )
@@ -184,7 +221,10 @@ fun ArizaScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(24.dp)
                         )
@@ -223,7 +263,7 @@ fun ArizaScreen(
                 }
             }
 
-            // --- Contact ---
+            // Contact
             item {
                 Box(
                     modifier = Modifier
@@ -233,7 +273,10 @@ fun ArizaScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(24.dp)
                         )
@@ -255,6 +298,40 @@ fun ArizaScreen(
                     }
                 }
             }
+            // Who?
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(cardBg)
+                        .border(
+                            1.dp,
+                            Brush.verticalGradient(
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
+                            ),
+                            RoundedCornerShape(24.dp)
+                        )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        RequestSection(
+                            icon = Icons.Default.Person,
+                            title = stringResource(R.string.recipient),
+                            color = sectionTitleColor
+                        ) {
+                            CustomDropDown(
+                                options = options,
+                                selectedOption = selectedRecipient,
+                                onOptionSelected = { selectedRecipient = it }
+                            )
+                        }
+                    }
+                }
+
+            }
 
             item {
                 Button(
@@ -267,6 +344,7 @@ fun ArizaScreen(
                             "Departure" to departure,
                             "ReturnDate" to returnDate,
                             "Contact" to contact,
+                            "Recipient" to selectedRecipient,
                             "Time" to "12:00",
                             "state" to "Pending",
                             "Qavat" to User.Qavat
@@ -379,6 +457,154 @@ fun CustomTextField(
                         onClick()
                     }
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CustomDropDown(
+    options: List<String>,
+    selectedOption: String,
+    onOptionSelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+    
+    // Interaction states
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.96f else 1.0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
+        label = "bounceScale"
+    )
+
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(300),
+        label = "arrowRotation"
+    )
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = !expanded },
+        modifier = modifier.fillMaxWidth()
+    ) {
+        // --- Trigger (Glass Look) ---
+        Row(
+            modifier = Modifier
+                .menuAnchor()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .fillMaxWidth()
+                .height(60.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(
+                    if (expanded) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+                )
+                .border(
+                    1.dp,
+                    if (expanded) Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), Color.Transparent)
+                    ) else Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f), Color.Transparent)
+                    ),
+                    RoundedCornerShape(20.dp)
+                )
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = { expanded = !expanded }
+                )
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = "👤", modifier = Modifier.padding(end = 8.dp))
+                Text(
+                    text = if (selectedOption.isEmpty()) stringResource(R.string.recipient) else selectedOption,
+                    color = if (selectedOption.isEmpty()) 
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                    else 
+                        MaterialTheme.colorScheme.onSurface,
+                    fontFamily = FontFamily.Serif,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ArrowDropDown,
+                contentDescription = null,
+                tint = if (expanded) MaterialTheme.colorScheme.primary 
+                       else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                modifier = Modifier.rotate(arrowRotation)
+            )
+        }
+
+        // --- Menu (Liquid Glass Look) ---
+        // Overriding theme locally to force transparency and specific shapes
+        MaterialTheme(
+            colorScheme = MaterialTheme.colorScheme.copy(surface = Color.Transparent),
+            shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(24.dp))
+        ) {
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                modifier = Modifier
+                    .background(Color.Transparent)
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                Color.Transparent
+                            )
+                        ),
+                        RoundedCornerShape(24.dp)
+                    )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .background(cardBg)
+                        .fillMaxWidth()
+                ) {
+                    options.forEach { option ->
+                        val isSelected = option == selectedOption
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = option,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    ),
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary 
+                                            else MaterialTheme.colorScheme.onSurface,
+                                    fontFamily = FontFamily.Serif
+                                )
+                            },
+                            onClick = {
+                                onOptionSelected(option)
+                                expanded = false
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(
+                                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                                    else Color.Transparent
+                                ),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                        )
+                    }
+                }
+            }
         }
     }
 }

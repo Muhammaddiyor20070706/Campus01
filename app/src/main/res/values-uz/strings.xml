@@ -165,4 +165,8 @@
     <string name="update_info">Ma\'lumotni yangilash</string>
     <string name="logout_confirmation">Haqiqatan ham chiqmoqchimisiz?</string>
     <string name="cancel">Bekor qilish</string>
+    <string name="recipient">Qabul qiluvchi</string>
+    <string name="tyutor_option">Tyutor</string>
+    <string name="dekan_option">Dekan</string>
+    <string name="qavat_sardori_option">Qavat sardori</string>
 </resources>

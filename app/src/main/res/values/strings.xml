@@ -165,4 +165,8 @@
     <string name="update_info">Update Info</string>
     <string name="logout_confirmation">Are you sure you want to logout?</string>
     <string name="cancel">Cancel</string>
+    <string name="recipient">Recipient</string>
+    <string name="tyutor_option">Tyutor</string>
+    <string name="dekan_option">Dekan</string>
+    <string name="qavat_sardori_option">Qavat Sardori</string>
 </resources>

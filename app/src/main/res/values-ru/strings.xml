@@ -165,4 +165,8 @@
     <string name="update_info">Обновить инфо</string>
     <string name="logout_confirmation">Вы уверены, что хотите выйти?</string>
     <string name="cancel">Отмена</string>
+    <string name="recipient">Получатель</string>
+    <string name="tyutor_option">Тьютор</string>
+    <string name="dekan_option">Декан</string>
+    <string name="qavat_sardori_option">Староста этажа</string>
 </resources>

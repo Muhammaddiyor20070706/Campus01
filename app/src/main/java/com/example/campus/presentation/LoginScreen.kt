@@ -92,6 +92,10 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
+    val loginErrorMsg = stringResource(R.string.login_error)
+    val welcomeTemplate = stringResource(R.string.welcome_user)
+    val errorTemplate = stringResource(R.string.error_message)
+
     val roomDatabase = AppDatabase.getDatabase(context)
     val userDao = roomDatabase.userDao()
 
@@ -256,7 +260,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                                             )
 
                                             scope.launch {
-                                                Toast.makeText(context, context.getString(R.string.welcome_user, user.FullName), Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, welcomeTemplate.format(user.FullName), Toast.LENGTH_LONG).show()
                                                 userDao.insertUser(user)
                                                 onLoginSuccess(user)
                                             }
@@ -264,12 +268,12 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                                         }
                                     }
                                     if (!found) {
-                                        Toast.makeText(context, context.getString(R.string.login_error), Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, loginErrorMsg, Toast.LENGTH_LONG).show()
                                     }
                                 }
                                 .addOnFailureListener {
                                     scope.launch {
-                                        Toast.makeText(context, context.getString(R.string.error_message, it.toString()), Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, errorTemplate.format(it.toString()), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                         },

@@ -1,6 +1,5 @@
 package com.example.campus.presentation
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -37,23 +36,20 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,29 +60,49 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.res.stringResource
 import com.example.campus.Data.UserModel
 import com.example.campus.R
-import kotlinx.coroutines.launch
 
-
+@Preview
+@Composable
+private fun Prev() {
+    ParametrlarScreen(
+        UserModel(
+            Login = "",
+            FullName = "",
+            Fakultet = "",
+            Guruh = "",
+            Qavat = "",
+            Xona = "",
+            password = "",
+            AccesLevel = 0
+        )
+    )
+}
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParametrlarScreen(
     user: UserModel
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-
     val primary = MaterialTheme.colorScheme.primary
     val accentTeal = MaterialTheme.colorScheme.tertiary
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
+
+    val editProfileTitle = stringResource(R.string.edit_profile)
+    val notificationsTitle = stringResource(R.string.notifications_title)
+    val privacySecurityTitle = stringResource(R.string.privacy_security)
+    val documentsTitle = stringResource(R.string.documents_title)
+    val handbookTitle = stringResource(R.string.handbook_title)
+    val supportTitle = stringResource(R.string.support_title)
+    val logoutTitle = stringResource(R.string.logout)
+
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var content by remember {
         mutableStateOf<@Composable () -> Unit>(@Composable { Surface(color = Color.Transparent) { } })
@@ -174,16 +190,23 @@ fun ParametrlarScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(32.dp)
                         )
                 ) {
-                    Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    Row(modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)) {
                         // Blue indicator strip
                         Box(
-                            modifier = Modifier.width(6.dp)
-                                .fillMaxHeight().background(accentTeal)
+                            modifier = Modifier
+                                .width(6.dp)
+                                .fillMaxHeight()
+                                .background(accentTeal)
                         )
 
                         Column(modifier = Modifier.padding(24.dp)) {
@@ -242,7 +265,10 @@ fun ParametrlarScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(32.dp)
                         )
@@ -252,7 +278,7 @@ fun ParametrlarScreen(
                             Icons.Default.Person,
                             stringResource(R.string.edit_profile),
                             onclick = {
-                                title = context.getString(R.string.edit_profile)
+                                title = editProfileTitle
                                 content = { EditProfileContent() }
                                 showDialog = true
                             }
@@ -261,7 +287,7 @@ fun ParametrlarScreen(
                             Icons.Default.Notifications,
                             stringResource(R.string.notification_preferences),
                             onclick = {
-                                title = context.getString(R.string.notifications_title)
+                                title = notificationsTitle
                                 content = { SimpleDialogText(stringResource(R.string.manage_notifications_desc)) }
                                 showDialog = true
                             }
@@ -270,7 +296,7 @@ fun ParametrlarScreen(
                             Icons.Default.Security,
                             stringResource(R.string.privacy_security),
                             onclick = {
-                                title = context.getString(R.string.privacy_security)
+                                title = privacySecurityTitle
                                 content = { SimpleDialogText(stringResource(R.string.privacy_security_desc)) }
                                 showDialog = true
                             }
@@ -289,7 +315,10 @@ fun ParametrlarScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(32.dp)
                         )
@@ -299,7 +328,7 @@ fun ParametrlarScreen(
                             Icons.Default.Description,
                             stringResource(R.string.university_documents),
                             onclick = {
-                                title = context.getString(R.string.documents_title)
+                                title = documentsTitle
                                 content = { SimpleDialogText(stringResource(R.string.access_records_desc)) }
                                 showDialog = true
                             }
@@ -308,7 +337,7 @@ fun ParametrlarScreen(
                             Icons.AutoMirrored.Filled.MenuBook,
                             stringResource(R.string.student_handbook),
                             onclick = {
-                                title = context.getString(R.string.handbook_title)
+                                title = handbookTitle
                                 content = { SimpleDialogText(stringResource(R.string.rules_regulations_desc)) }
                                 showDialog = true
                             }
@@ -317,7 +346,7 @@ fun ParametrlarScreen(
                             Icons.AutoMirrored.Filled.Help,
                             stringResource(R.string.contact_support),
                             onclick = {
-                                title = context.getString(R.string.support_title)
+                                title = supportTitle
                                 content = { SimpleDialogText(stringResource(R.string.contact_support_desc)) }
                                 showDialog = true
                             }
@@ -329,11 +358,13 @@ fun ParametrlarScreen(
             item {
                 Button(
                     onClick = { 
-                        title = context.getString(R.string.logout)
+                        title = logoutTitle
                         content = { LogoutDialogContent { showDialog = false } }
                         showDialog = true 
                     },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
                     shape = RoundedCornerShape(28.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f),
@@ -430,13 +461,18 @@ fun ShowDialog(
                 .border(
                     1.dp,
                     Brush.verticalGradient(
-                        listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                        listOf(
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                            Color.Transparent
+                        )
                     ),
                     RoundedCornerShape(24.dp)
                 )
         ) {
             // Simulated blur
-            Box(modifier = Modifier.matchParentSize().blur(15.dp))
+            Box(modifier = Modifier
+                .matchParentSize()
+                .blur(15.dp))
             
             Column(modifier = Modifier.padding(24.dp)) {
                 Text(
@@ -460,7 +496,8 @@ fun ProfileSettingItem(
     onclick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .clickable {
 
@@ -511,7 +548,9 @@ fun SectionHeader(title: String) {
             color = MaterialTheme.colorScheme.secondary.copy(.7f),
             letterSpacing = 1.sp
         ),
-        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 12.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 8.dp, bottom = 12.dp)
     )
 }
 
