@@ -10,8 +10,8 @@ data class UserModel(
     var FullName: String,
     var Fakultet: String,
     var Guruh: String,
-    var Qavat: String,
-    var Xona: String,
+    var Qavat: String="",
+    var Xona: String="",
     var password: String,
-    var AccesLevel: Int
+    var AccesLevel: Int=1
 )

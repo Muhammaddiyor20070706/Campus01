@@ -28,7 +28,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "campus_database"
                 )
                     .openHelperFactory(factory)
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(false)
                     .build()
                 INSTANCE = instance
                 instance

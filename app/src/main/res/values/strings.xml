@@ -41,7 +41,7 @@
     <string name="academic_performance">ACADEMIC PERFORMANCE</string>
     <string name="gpa_value">4.8</string>
     <string name="current_gpa">Current GPA score</string>
-    <string name="semester_end">Semester end: 85%</string>
+    <string name="semester_end">Semester end:</string>
 
     <!-- Ariza Screen -->
     <string name="exit_request">Exit Request</string>
@@ -169,4 +169,7 @@
     <string name="tyutor_option">Tyutor</string>
     <string name="dekan_option">Dekan</string>
     <string name="qavat_sardori_option">Qavat Sardori</string>
+    <string name="you_are_already_have_what_you_want_to">You are already have what you want to</string>
+    <string name="you_are_already_in">You are already in</string>
+    <string name="you_are_in">You are in !!!</string>
 </resources>

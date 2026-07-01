@@ -50,7 +50,9 @@ fun LessonsScreen() {
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(800)) + slideInVertically(tween(800)) { it / 4 }
+        enter = fadeIn(
+            tween(800))
+                + slideInVertically(tween(800)) { it / 4 }
     ) {
         LazyColumn(
             modifier = Modifier
@@ -554,7 +556,12 @@ fun ArchiveItem(title: String, info: String) {
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Default.PlayCircle, null, tint = Color(0xFF003D95), modifier = Modifier.size(32.dp))
+            Icon(
+                Icons.Default.PlayCircle,
+                null,
+                tint = Color(0xFF003D95),
+                modifier = Modifier.size(32.dp)
+            )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold))
@@ -565,8 +572,9 @@ fun ArchiveItem(title: String, info: String) {
     }
 }
 
-@Preview
+@Preview(apiLevel = 36)
 @Composable
 fun LessonsPreview() {
     LessonsScreen()
 }
+

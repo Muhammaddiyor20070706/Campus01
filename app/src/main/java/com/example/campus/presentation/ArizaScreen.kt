@@ -1,6 +1,7 @@
 package com.example.campus.presentation
 
 import android.annotation.SuppressLint
+import android.app.DatePickerDialog
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -66,6 +67,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.campus.Data.ArizaState
 import com.example.campus.Data.UserModel
 import com.example.campus.R
 import com.google.firebase.Firebase
@@ -101,7 +103,7 @@ fun ArizaScreen(
     val sectionTitleColor = MaterialTheme.colorScheme.secondary
     val context = LocalContext.current
     val calendar = Calendar.getInstance()
-    val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
+    val cardBg = MaterialTheme.colorScheme.surface.copy(.4f)
     val defaultPhonePrefix = stringResource(R.string.default_phone_prefix)
 
     var destination by rememberSaveable { mutableStateOf("") }
@@ -124,7 +126,7 @@ fun ArizaScreen(
 
     @SuppressLint("DefaultLocale")
     fun showDatePicker(onDateSelected: (String) -> Unit) {
-        android.app.DatePickerDialog(
+        DatePickerDialog(
             context,
             { _, year, month, dayOfMonth ->
                 val formattedDate = String.format("%02d.%02d.%d", dayOfMonth, month + 1, year)
@@ -138,7 +140,8 @@ fun ArizaScreen(
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(800)) + slideInVertically(tween(800)) { it / 4 }
+        enter = fadeIn(tween(800))
+                + slideInVertically(tween(800)) { it / 4 }
     ) {
         LazyColumn(
             modifier = Modifier
@@ -334,8 +337,13 @@ fun ArizaScreen(
             }
 
             item {
+                val Currenttime=currentTime()
                 Button(
+                    enabled = !(destination.isEmpty() || reason.isEmpty() || departure.isEmpty() ||
+                            returnDate.isEmpty() || contact.isEmpty() || selectedRecipient.isEmpty()),
                     onClick = {
+
+
                         val db = Firebase.firestore
                         val Ariza = hashMapOf(
                             "Login" to User.Login,
@@ -345,8 +353,8 @@ fun ArizaScreen(
                             "ReturnDate" to returnDate,
                             "Contact" to contact,
                             "Recipient" to selectedRecipient,
-                            "Time" to "12:00",
-                            "state" to "Pending",
+                            "Time" to Currenttime,
+                            "state" to ArizaState.Pending.name,
                             "Qavat" to User.Qavat
                         )
 
@@ -607,4 +615,11 @@ fun CustomDropDown(
             }
         }
     }
+}
+@Composable
+fun currentTime(): Long {
+    var currentTime by remember {
+        androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis())
+    }
+    return currentTime
 }

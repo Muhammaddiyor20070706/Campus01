@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -68,19 +69,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.example.campus.R
 import com.example.campus.Data.AppDatabase
+import com.example.campus.Data.LoginState
+import com.example.campus.Data.LoginViewModel
 import com.example.campus.Data.UserModel
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
 import kotlinx.coroutines.launch
 
-@Preview
-@Composable
-private fun Preview() {
-    LoginScreen {}
-}
 
 @Composable
-fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
+fun LoginScreen(viewModel: LoginViewModel,
+                onLoginSuccess: (user: UserModel) -> Unit
+) {
+    val loginState = viewModel.loginState
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     
@@ -238,6 +239,7 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                     // Login Button
                     Button(
                         onClick = {
+                            viewModel.login(username = login,password)
                             val db = Firebase.firestore
                             db.collection("Users")
                                 .get()
@@ -285,8 +287,24 @@ fun LoginScreen(onLoginSuccess: (user: UserModel) -> Unit) {
                             containerColor = primaryBlue,
                             contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
-                        enabled = login.isNotEmpty() && password.isNotEmpty()
+                        enabled = login.isNotEmpty() && password.isNotEmpty() &&loginState !is LoginState.Loading
                     ) {
+                        when (val state = loginState) {
+                            is LoginState.Success -> {
+                                // Trigger navigation when success occurs
+                                LaunchedEffect(Unit) { onLoginSuccess(UserModel(
+                                    Login =login,
+                                    FullName = ,
+                                    Fakultet = ,
+                                    Guruh = ,
+                                    password =password
+                                )) }
+                            }
+                            is LoginState.Error -> {
+                                Text("Error: ${state.message}", color = Color.Red)
+                            }
+                            else -> {}
+                        }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
@@ -385,7 +403,7 @@ fun CustomLoginField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     containerColor: Color,
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,

@@ -1,5 +1,8 @@
 package com.example.campus.presentation
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import android.nfc.Tag
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -36,33 +39,54 @@ import androidx.compose.material.icons.filled.DoorSliding
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material.icons.filled.TrackChanges
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination
+import androidx.navigation.Navigator
+import androidx.navigation.compose.NavHost
+import com.example.campus.Data.HemisViewModel
+import com.example.campus.Data.RetrofitClient
+import com.example.campus.Data.UiState
 import com.example.campus.Data.UserModel
 import com.example.campus.R
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-@Preview
+@Preview(showBackground = true,
+    showSystemUi = true,
+    uiMode = UI_MODE_NIGHT_YES,
+    device = "id:pixel_10_pro_xl"
+)
 @Composable
 private fun Preview() {
     HomeScreen(
@@ -76,8 +100,24 @@ private fun Preview() {
             password = "",
             AccesLevel = 3
         ),
-        {}
+        {},
+        onNavigateToAriza = {},
+        onNavigateToLessons = { },
+        onNavigateToStatus = {  }
+
     )
+}
+suspend fun getGpaScore(studentId: String): Double = withContext(Dispatchers.IO) {
+    // 1. Call the API via the Retrofit interface
+    val response = RetrofitClient.instance.getGpa(studentId)
+
+    // 2. Extract only the GPA value
+    if (response.success) {
+        return@withContext response.data.current_student.gpa
+    } else {
+        // Return 0.0 or throw an exception if the API fails
+        throw Exception("Failed to fetch GPA: API returned false success")
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,12 +127,23 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onNavigateToAriza: () -> Unit = {},
     onNavigateToLessons: () -> Unit = {},
-    onNavigateToStatus: () -> Unit = {}
+    onNavigateToStatus: () -> Unit = {},
+    currentScreen: NavDestination= NavDestination(
+        navigatorName = "gff"
+    )
 ) {
     val primaryBlue = MaterialTheme.colorScheme.primary
     val accentTeal = MaterialTheme.colorScheme.tertiary
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
-    
+    val context = LocalContext.current
+    val gpaScore by produceState<Double?>(initialValue = null, key1 = user.Login) {
+        value = try {
+            getGpaScore(user.Login) // Calling the suspend function you asked for
+        } catch (e: Exception) {
+            null // Handle errors (or return a default value like 0.0)
+        }
+    }
+
     var visible by rememberSaveable { mutableStateOf(false) }
     
     LaunchedEffect(Unit) {
@@ -101,7 +152,9 @@ fun HomeScreen(
 
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(800)) + slideInVertically(tween(800)) { it / 4 }
+        enter = fadeIn(
+            tween(800))
+                + slideInVertically(tween(800)) { it / 4 }
     ) {
         LazyColumn(
             modifier = Modifier
@@ -114,7 +167,8 @@ fun HomeScreen(
                 Text(
                     text = stringResource(
                         R.string.welcome_user_caps,
-                        user.FullName.split(" ").firstOrNull()?.uppercase() ?: stringResource(R.string.default_user)
+                        user.FullName.split(" ")
+                            .firstOrNull()?.uppercase() ?: stringResource(R.string.default_user)
                     ),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.Bold,
@@ -142,9 +196,20 @@ fun HomeScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(32.dp)
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = LocalIndication.current,
+                            enabled = true,
+                            onClickLabel ="" ,
+                            role = null,
+                            onClick = {onNavigateToLessons()}
                         )
                 ) {
                     Column {
@@ -217,7 +282,8 @@ fun HomeScreen(
                             Text(
                                 stringResource(R.string.campus_caps),
                                 color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
-                                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
+                                style = MaterialTheme.typography.headlineLarge
+                                    .copy(fontWeight = FontWeight.ExtraBold)
                             )
                         }
                     }
@@ -234,7 +300,10 @@ fun HomeScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(24.dp)
                         )
@@ -251,34 +320,66 @@ fun HomeScreen(
                                 .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Description, null, tint = MaterialTheme.colorScheme.onPrimary)
+                            Icon(
+                                Icons.Default.Description,
+                                null,
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.new_request), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-                            Text(stringResource(R.string.request_desc), color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.new_request),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                style = MaterialTheme.typography.titleMedium
+                                    .copy(fontWeight = FontWeight.Bold))
+                            Text(stringResource(R.string.request_desc),
+                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = MaterialTheme.colorScheme.onPrimary)
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            null, tint = MaterialTheme.colorScheme.onPrimary
+                        )
                     }
                 }
             }
 
             // Grid Menu
             item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                val Toast_text = stringResource(R.string.you_are_already_have_what_you_want_to)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                     MenuCard(
                         title = stringResource(R.string.attendance),
                         subtitle = stringResource(R.string.attendance_check),
                         icon = Icons.Default.Security,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        onclick = {title ->
+                            if(currentScreen!= Screen.Status){
+                                onNavigateToStatus()
+                            }else{
+                                Toast.makeText(
+                                    context,
+                                    Toast_text,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+
+                        }
                     )
                     MenuCard(
                         title = stringResource(R.string.campus_library),
                         subtitle = stringResource(R.string.digital_resources),
                         icon = Icons.AutoMirrored.Filled.LibraryBooks,
                         color = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        onclick = {title ->
+
+                        }
                     )
                 }
             }
@@ -289,16 +390,20 @@ fun HomeScreen(
                         stringResource(R.string.remote_learning),
                         Icons.Default.ChatBubble,
                         MaterialTheme.colorScheme.tertiary,
-                        Modifier
-                            .weight(1f)
-                            .clickable { onNavigateToLessons() }
+                        modifier = Modifier.weight(.5f),
+                        onclick = {title ->
+                            onNavigateToLessons()
+                        },
                     )
                     MenuCard(
                         stringResource(R.string.statistics),
                         stringResource(R.string.performance_indicator),
                         Icons.Default.TrackChanges,
                         MaterialTheme.colorScheme.error,
-                        Modifier.weight(1f)
+                        modifier=Modifier.weight(.5f),
+                        onclick = {title ->
+                            onNavigateToStatus()
+                        }
                     )
                 }
             }
@@ -312,7 +417,10 @@ fun HomeScreen(
                         .border(
                             1.dp,
                             Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                listOf(
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                                    Color.Transparent
+                                )
                             ),
                             RoundedCornerShape(32.dp)
                         )
@@ -329,7 +437,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                stringResource(R.string.gpa_value),
+                                gpaScore?.toString() ?: "Loading...",
                                 style = MaterialTheme.typography.headlineLarge.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 48.sp
@@ -346,7 +454,8 @@ fun HomeScreen(
                         }
                         Spacer(modifier = Modifier.height(16.dp))
                         Box(
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
                                 .height(48.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
@@ -361,7 +470,8 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    stringResource(R.string.semester_end),
+                                    stringResource(R.string.semester_end)+ "${gpaScore?.div(5)
+                                        ?.times(100)}",
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                                 )
@@ -384,7 +494,14 @@ fun HomeScreen(
 }
 
 @Composable
-fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, modifier: Modifier = Modifier) {
+fun MenuCard(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onclick: (title: String)-> Unit
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -404,19 +521,26 @@ fun MenuCard(title: String, subtitle: String, icon: ImageVector, color: Color, m
             .border(
                 1.dp,
                 Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                    listOf(
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
+                        Color.Transparent
+                    )
                 ),
                 RoundedCornerShape(32.dp)
             )
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
-                onClick = {}
+                onClick = {
+                    onclick(title)
+                }
             ),
         contentAlignment = Alignment.Center
     ) {
         Column(
-            modifier = Modifier.padding(16.dp).fillMaxSize(),
+            modifier = Modifier
+                .padding(16.dp)
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

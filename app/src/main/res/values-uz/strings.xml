@@ -41,7 +41,7 @@
     <string name="academic_performance">AKADEMIK O\'ZLASHTIRISH</string>
     <string name="gpa_value">4.8</string>
     <string name="current_gpa">Joriy GPA ko\'rsatkichi</string>
-    <string name="semester_end">Semestr yakuni: 85%</string>
+    <string name="semester_end">"Semestr yakuni: "</string>
 
     <!-- Ariza Screen -->
     <string name="exit_request">Chiqish uchun ariza</string>

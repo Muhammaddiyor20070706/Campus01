@@ -41,7 +41,7 @@
     <string name="academic_performance">АКАДЕМИЧЕСКАЯ УСПЕВАЕМОСТЬ</string>
     <string name="gpa_value">4.8</string>
     <string name="current_gpa">Текущий показатель GPA</string>
-    <string name="semester_end">Конец семестра: 85%</string>
+    <string name="semester_end">Конец семестра:</string>
 
     <!-- Ariza Screen -->
     <string name="exit_request">Заявка на выход</string>

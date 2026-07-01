@@ -1,7 +1,6 @@
 package com.example.campus.presentation
 
-import android.os.Build
-import androidx.annotation.RequiresApi
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -25,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -68,6 +66,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -75,7 +74,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.ui.res.stringResource
 import com.example.campus.Data.AppDatabase
 import com.example.campus.Data.UserModel
 import com.example.campus.R
@@ -99,14 +97,12 @@ sealed interface Screen {
     data object Status : Screen
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 private fun Preview() {
     App()
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App() {
@@ -126,7 +122,7 @@ fun App() {
     val TopAppBarState = rememberTopAppBarState()
     val isLogin = currentDestination?.hasRoute<Screen.Login>() == true
     val isAriza = currentDestination?.hasRoute<Screen.Ariza>() == true
-
+    val textForToast= stringResource(R.string.you_are_in)
     // Shared user state
     var loggedInUser by remember { 
         mutableStateOf<UserModel?>(null) 
@@ -275,8 +271,10 @@ fun App() {
                 // Floating Bottom Bar as an overlay
                 AnimatedVisibility(
                     visible = !isLogin,
-                    enter = fadeIn(tween(600)) + slideInVertically(tween(600)) { it },
-                    exit = fadeOut(tween(600)) + slideOutVertically(tween(600)) { it },
+                    enter = fadeIn(tween(600))
+                            + slideInVertically(tween(600)) { it },
+                    exit = fadeOut(tween(600))
+                            + slideOutVertically(tween(600)) { it },
                     modifier = Modifier.align(Alignment.BottomCenter)
                 ) {
                     Box(
@@ -289,11 +287,17 @@ fun App() {
                             modifier = Modifier
                                 .wrapContentSize()
                                 .clip(RoundedCornerShape(32.dp))
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f))
+                                .background(
+                                    MaterialTheme.colorScheme
+                                        .surface.copy(alpha = 0.4f)
+                                )
                                 .border(
                                     1.dp,
                                     Brush.verticalGradient(
-                                        listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f), Color.Transparent)
+                                        listOf(
+                                            MaterialTheme.colorScheme
+                                                .onSurface.copy(alpha = 0.15f), Color.Transparent
+                                        )
                                     ),
                                     RoundedCornerShape(32.dp)
                                 )
@@ -303,7 +307,10 @@ fun App() {
                                 modifier = Modifier
                                     .matchParentSize()
                                     .blur(20.dp)
-                                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.1f))
+                                    .background(
+                                        MaterialTheme.colorScheme
+                                            .surface.copy(alpha = 0.1f)
+                                    )
                             )
                             
                             val navItems = listOf(
@@ -340,8 +347,10 @@ fun App() {
                                         .size(56.dp)
                                         .clip(CircleShape)
                                         .background(
-                                            if (selectedIndex == 2) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-                                            else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                                            if (selectedIndex == 2) MaterialTheme
+                                                .colorScheme.primary.copy(alpha = 0.15f)
+                                            else MaterialTheme.colorScheme.primaryContainer
+                                                .copy(alpha = 0.7f)
                                         )
                                 )
                             }
@@ -351,29 +360,69 @@ fun App() {
                                 horizontalArrangement = Arrangement.spacedBy(spacing),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Box(modifier = Modifier.width(itemWidth), contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier.width(itemWidth),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     FloatingNavItem(
                                         icon = Icons.Default.Home,
                                         isSelected = selectedIndex == 0,
-                                        onClick = { navController.navigate(Screen.Home) }
+                                        onClick = {
+
+                                            if (currentDestination!= Screen.Home){
+
+                                                navController.navigate(Screen.Home)
+                                            }else{
+                                                Toast.makeText(
+                                                    localContext,
+                                                    textForToast,
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
                                     )
                                 }
-                                Box(modifier = Modifier.width(itemWidth), contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier.width(itemWidth),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     FloatingNavItem(
                                         icon = Icons.Default.Laptop,
                                         isSelected = selectedIndex == 1,
-                                        onClick = { navController.navigate(Screen.Lessons) }
+                                        onClick = {
+                                            if (currentDestination != Screen.Lessons){
+                                                navController.navigate(Screen.Lessons)
+                                            }else{
+                                                Toast.makeText(
+                                                    localContext,
+                                                    textForToast,
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }
                                     )
                                 }
                                 
                                 val fabScale by animateFloatAsState(
-                                    targetValue = if (selectedIndex == 2) 1.2f else 1f,
+                                    targetValue = if (selectedIndex == 2) 1.1f else 1f,
                                     animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
                                 )
                                 
-                                Box(modifier = Modifier.width(itemWidth), contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier.width(itemWidth),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     FloatingActionButton(
-                                        onClick = { navController.navigate(Screen.Ariza) },
+                                        onClick = {
+                                            if (currentDestination != Screen.Ariza) {
+                                                navController.navigate(Screen.Ariza)
+                                            }else{
+                                                Toast.makeText(localContext,
+                                                    textForToast,
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        },
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary,
                                         shape = CircleShape,
@@ -390,18 +439,34 @@ fun App() {
                                 }
 
 
-                                Box(modifier = Modifier.width(itemWidth), contentAlignment = Alignment.Center) {
+                                Box(
+                                    modifier = Modifier.width(itemWidth),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     FloatingNavItem(
                                         icon = Icons.Default.QueryStats,
                                         isSelected = selectedIndex == 3,
-                                        onClick = { navController.navigate(Screen.Status) }
+                                        onClick = {
+                                            if (currentDestination!= Screen.Status) {
+                                                navController.navigate(Screen.Status)
+                                            }else{
+                                                Toast.makeText(localContext,textForToast,Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+
                                     )
                                 }
                                 Box(modifier = Modifier.width(itemWidth), contentAlignment = Alignment.Center) {
                                     FloatingNavItem(
                                         icon = Icons.Default.AccountCircle,
                                         isSelected = selectedIndex == 4,
-                                        onClick = { navController.navigate(Screen.Parametrlar) }
+                                        onClick = {
+                                            if (currentDestination!= Screen.Parametrlar) {
+                                                navController.navigate(Screen.Parametrlar)
+                                            }else{
+                                                Toast.makeText(localContext,textForToast, Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
                                     )
                                 }
                             }
