@@ -7,12 +7,17 @@ import retrofit2.http.POST
 
 
 interface AuthService {
-    @POST("api/auth/login")
+    // Hemis login endpoint
+    @POST("rest/v1/auth/login")
     suspend fun login(@Body request: LoginRequest): LoginResponse
 }
+
 interface HemisApiService {
-    @GET("api/student/gpa")
-    suspend fun getGpa(
-        @Header("x-student-id") studentId: String
-    ): GpaResponse
+    // Get student profile details
+    @GET("rest/v1/account/me")
+    suspend fun getStudentProfile(): MeResponse
+
+    // Get GPA and performance
+    @GET("rest/v1/education/gpa")
+    suspend fun getGpa(): GpaResponse
 }

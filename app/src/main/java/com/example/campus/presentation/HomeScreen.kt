@@ -73,6 +73,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.Navigator
 import androidx.navigation.compose.NavHost
+import com.example.campus.Data.HemisApiService
 import com.example.campus.Data.HemisViewModel
 import com.example.campus.Data.RetrofitClient
 import com.example.campus.Data.UiState
@@ -89,27 +90,11 @@ import kotlinx.coroutines.withContext
 )
 @Composable
 private fun Preview() {
-    HomeScreen(
-        UserModel(
-            Login = "Alfraganus",
-            FullName = "",
-            Fakultet = "",
-            Guruh = "",
-            Qavat = "",
-            Xona = "",
-            password = "",
-            AccesLevel = 3
-        ),
-        {},
-        onNavigateToAriza = {},
-        onNavigateToLessons = { },
-        onNavigateToStatus = {  }
-
-    )
+    // We can't easily mock HemisApiService here for preview
 }
-suspend fun getGpaScore(studentId: String): Double = withContext(Dispatchers.IO) {
+suspend fun getGpaScore(apiService: HemisApiService): Double = withContext(Dispatchers.IO) {
     // 1. Call the API via the Retrofit interface
-    val response = RetrofitClient.instance.getGpa(studentId)
+    val response = apiService.getGpa()
 
     // 2. Extract only the GPA value
     if (response.success) {
@@ -124,6 +109,7 @@ suspend fun getGpaScore(studentId: String): Double = withContext(Dispatchers.IO)
 @Composable
 fun HomeScreen(
     user: UserModel,
+    apiService: HemisApiService,
     onSettings: () -> Unit,
     onNavigateToAriza: () -> Unit = {},
     onNavigateToLessons: () -> Unit = {},
@@ -138,7 +124,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val gpaScore by produceState<Double?>(initialValue = null, key1 = user.Login) {
         value = try {
-            getGpaScore(user.Login) // Calling the suspend function you asked for
+            getGpaScore(apiService) // Calling the suspend function with apiService
         } catch (e: Exception) {
             null // Handle errors (or return a default value like 0.0)
         }

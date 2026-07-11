@@ -75,6 +75,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.campus.Data.AppDatabase
+import com.example.campus.Data.LoginViewModel
+import com.example.campus.Data.RetrofitClient
+import com.example.campus.Data.TokenManager
 import com.example.campus.Data.UserModel
 import com.example.campus.R
 import kotlinx.serialization.Serializable
@@ -114,7 +117,10 @@ fun App() {
         )
     }
     val users by db.userDao().getAllUsers().collectAsState(emptyList())
-
+    val tokenManager = remember { TokenManager(localContext) }
+    val authService = remember { RetrofitClient.getAuthService() }
+    val apiService = remember { RetrofitClient.getHemisApiService(tokenManager) }
+    val userDao = remember { db.userDao() }
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -123,6 +129,7 @@ fun App() {
     val isLogin = currentDestination?.hasRoute<Screen.Login>() == true
     val isAriza = currentDestination?.hasRoute<Screen.Ariza>() == true
     val textForToast= stringResource(R.string.you_are_in)
+
     // Shared user state
     var loggedInUser by remember { 
         mutableStateOf<UserModel?>(null) 
@@ -221,6 +228,7 @@ fun App() {
                         ) + fadeOut(animationSpec = tween(500))
                     }
                 ) {
+
                     composable<Screen.Login> {
                         LoginScreen(
                             onLoginSuccess = { user ->
@@ -228,6 +236,9 @@ fun App() {
                                 navController.navigate(Screen.Home) {
                                     popUpTo(Screen.Login) { inclusive = true }
                                 }
+                            },
+                            viewModel= remember { 
+                                LoginViewModel(tokenManager, apiService, authService, userDao)
                             }
                         )
                     }
@@ -235,6 +246,7 @@ fun App() {
                         loggedInUser?.let { user ->
                             HomeScreen(
                                 user = user,
+                                apiService = apiService,
                                 onSettings = { navController.navigate(Screen.Parametrlar) },
                                 onNavigateToAriza = { navController.navigate(Screen.Ariza) },
                                 onNavigateToLessons = { navController.navigate(Screen.Lessons) },

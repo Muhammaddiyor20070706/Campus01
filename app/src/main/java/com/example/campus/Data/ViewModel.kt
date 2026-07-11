@@ -16,20 +16,20 @@ sealed class UiState {
 sealed class LoginState {
     object Idle : LoginState()
     object Loading : LoginState()
-    object Success : LoginState()
+    data class Success(val user: UserModel) : LoginState()
     data class Error(val message: String) : LoginState()
 }
 
-class HemisViewModel : ViewModel() {
+class HemisViewModel(private val apiService: HemisApiService) : ViewModel() {
 
     private val _gpaState = MutableStateFlow<UiState>(UiState.Loading)
     val gpaState: StateFlow<UiState> = _gpaState
 
-    fun fetchStudentGpa(studentId: String) {
+    fun fetchStudentGpa() {
         viewModelScope.launch {
             _gpaState.value = UiState.Loading
             try {
-                val response = RetrofitClient.instance.getGpa(studentId)
+                val response = apiService.getGpa()
                 if (response.success) {
                     val data = response.data.current_student
                     _gpaState.value = UiState.Success(data.gpa, data.rank)
