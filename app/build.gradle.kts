@@ -15,7 +15,7 @@ android {
     defaultConfig {
         applicationId = "com.example.campus"
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
