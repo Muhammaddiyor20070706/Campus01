@@ -20,6 +20,7 @@ sealed class LoginState {
     data class Error(val message: String) : LoginState()
 }
 
+
 class HemisViewModel(private val apiService: HemisApiService) : ViewModel() {
 
     private val _gpaState = MutableStateFlow<UiState>(UiState.Loading)
