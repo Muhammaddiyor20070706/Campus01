@@ -199,7 +199,7 @@ fun App() {
                     navController = navController,
                     modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
                     startDestination = if (users.isEmpty()){
-                        Screen.Login
+                        Screen.Home
                     }else{
                         Screen.Home
                     },
