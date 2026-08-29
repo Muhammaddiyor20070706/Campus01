@@ -74,11 +74,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.campus.Data.AppDatabase
-import com.example.campus.Data.LoginViewModel
-import com.example.campus.Data.RetrofitClient
-import com.example.campus.Data.TokenManager
-import com.example.campus.Data.UserModel
+import com.example.campus.data.AppDatabase
+import com.example.campus.data.LoginViewModel
+import com.example.campus.data.RetrofitClient
+import com.example.campus.data.TokenManager
+import com.example.campus.data.UserModel
 import com.example.campus.R
 import kotlinx.serialization.Serializable
 
@@ -119,7 +119,6 @@ fun App() {
     val users by db.userDao().getAllUsers().collectAsState(emptyList())
     val tokenManager = remember { TokenManager(localContext) }
     val authService = remember { RetrofitClient.getAuthService() }
-    val apiService = remember { RetrofitClient.getHemisApiService(tokenManager) }
     val userDao = remember { db.userDao() }
 
     val navController = rememberNavController()
@@ -199,7 +198,7 @@ fun App() {
                     navController = navController,
                     modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
                     startDestination = if (users.isEmpty()){
-                        Screen.Home
+                        Screen.Login
                     }else{
                         Screen.Home
                     },
@@ -238,7 +237,7 @@ fun App() {
                                 }
                             },
                             viewModel= remember { 
-                                LoginViewModel(tokenManager, apiService, authService, userDao)
+                                LoginViewModel(tokenManager, authService, userDao)
                             }
                         )
                     }
@@ -246,7 +245,6 @@ fun App() {
                         loggedInUser?.let { user ->
                             HomeScreen(
                                 user = user,
-                                apiService = apiService,
                                 onSettings = { navController.navigate(Screen.Parametrlar) },
                                 onNavigateToAriza = { navController.navigate(Screen.Ariza) },
                                 onNavigateToLessons = { navController.navigate(Screen.Lessons) },
@@ -258,7 +256,7 @@ fun App() {
                         loggedInUser?.let { user ->
                             ArizaScreen(
                                 onBack = { navController.popBackStack() },
-                                User = user
+                                user = user
                             )
                         }
                     }
@@ -275,7 +273,7 @@ fun App() {
                     }
                     composable<Screen.Status> {
                         loggedInUser?.let { user ->
-                            StatusScreen(userdata = user)
+                            StatusScreen(user = user)
                         }
                     }
                 }

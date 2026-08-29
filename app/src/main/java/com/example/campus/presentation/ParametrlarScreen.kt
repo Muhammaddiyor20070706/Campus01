@@ -67,7 +67,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.example.campus.Data.UserModel
+import com.example.campus.data.UserModel
 import com.example.campus.R
 
 @Preview
@@ -75,14 +75,14 @@ import com.example.campus.R
 private fun Prev() {
     ParametrlarScreen(
         UserModel(
-            Login = "",
-            FullName = "",
-            Fakultet = "",
-            Guruh = "",
-            Qavat = "",
-            Xona = "",
+            login = "",
+            fullName = "",
+            faculty = "",
+            group = "",
+            floor = "",
+            room = "",
             password = "",
-            AccesLevel = 0
+            accessLevel = 0
         )
     )
 }
@@ -168,7 +168,7 @@ fun ParametrlarScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = user.FullName,
+                    text = user.fullName,
                     style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                     color = primary
                 )

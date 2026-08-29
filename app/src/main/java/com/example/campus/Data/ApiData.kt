@@ -1,4 +1,6 @@
-package com.example.campus.Data
+package com.example.campus.data
+
+import com.google.gson.annotations.SerializedName
 
 data class GpaResponse(
     val success: Boolean,
@@ -6,16 +8,19 @@ data class GpaResponse(
 )
 
 data class GpaData(
-    val current_student: CurrentStudent
+    @SerializedName("current_student")
+    val currentStudent: CurrentStudent
 )
 
 data class CurrentStudent(
     val gpa: Double,
     val rank: Int,
-    var Login: String,
-    var FullName: String,
-    var Fakultet: String,
-    var password: String
+    val login: String,
+    @SerializedName("full_name")
+    val fullName: String,
+    @SerializedName("faculty_name")
+    val facultyName: String,
+    val password: String
 )
 
 data class MeResponse(
@@ -24,8 +29,10 @@ data class MeResponse(
 )
 
 data class StudentProfile(
-    val student_id_number: String,
-    val full_name: String,
+    @SerializedName("student_id_number")
+    val studentIdNumber: String,
+    @SerializedName("full_name")
+    val fullName: String,
     val faculty: NameWrapper?,
     val group: NameWrapper?,
     val login: String

@@ -58,12 +58,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.example.campus.R
-import com.example.campus.Data.UserModel
+import com.example.campus.data.UserModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatusScreen(
-    userdata: UserModel
+    user: UserModel
 ) {
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
     var visible by remember { mutableStateOf(false) }
@@ -530,15 +530,15 @@ fun AttendanceDay(
 @Composable
 fun StatusPreview() {
     StatusScreen(
-        UserModel(
-            Login = "",
-            FullName = "",
-            Fakultet = "",
-            Guruh = "",
-            Qavat = "",
-            Xona = "",
+        user = UserModel(
+            login = "",
+            fullName = "",
+            faculty = "",
+            group = "",
+            floor = "",
+            room = "",
             password = "",
-            AccesLevel = 3
+            accessLevel = 3
         )
     )
 }

@@ -15,7 +15,7 @@ android {
     defaultConfig {
         applicationId = "com.example.campus"
         minSdk = 28
-        targetSdk = 37
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -94,7 +94,7 @@ dependencies {
     implementation(libs.converter.gson)
     // ViewModel support
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.runtime.ktx.v280)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
 
     implementation(libs.androidx.security.crypto)
 }

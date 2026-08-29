@@ -1,4 +1,4 @@
-package com.example.campus.Data
+package com.example.campus.data
 
 import android.content.Context
 import androidx.room.Database
@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
-@Database(entities = [UserModel::class, ArizaModel::class], version = 1, exportSchema = false)
+@Database(entities = [UserModel::class, ArizaModel::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun arizaDao(): ArizaDao
@@ -27,7 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "campus_database"
                 )
                     .openHelperFactory(factory)
-                    .fallbackToDestructiveMigration(false)
+                    .fallbackToDestructiveMigration(true)
                     .build()
                 INSTANCE = instance
                 instance

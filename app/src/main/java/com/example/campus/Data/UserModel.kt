@@ -1,4 +1,4 @@
-package com.example.campus.Data
+package com.example.campus.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -6,12 +6,12 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "users")
 data class UserModel(
     @PrimaryKey
-    var Login: String,
-    var FullName: String,
-    var Fakultet: String,
-    var Guruh: String,
-    var Qavat: String="",
-    var Xona: String="",
+    var login: String,
+    var fullName: String,
+    var faculty: String,
+    var group: String,
+    var floor: String = "",
+    var room: String = "",
     var password: String,
-    var AccesLevel: Int=1
+    var accessLevel: Int = 1
 )

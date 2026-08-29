@@ -67,8 +67,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.campus.Data.ArizaState
-import com.example.campus.Data.UserModel
+import com.example.campus.data.ArizaState
+import com.example.campus.data.UserModel
 import com.example.campus.R
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
@@ -80,15 +80,15 @@ import java.util.Calendar
 private fun Preview() {
     ArizaScreen(
         onBack = {},
-        User = UserModel(
-            Login = "",
-            FullName = "",
-            Fakultet = "",
-            Guruh = "",
-            Qavat = "",
-            Xona = "",
+        user = UserModel(
+            login = "",
+            fullName = "",
+            faculty = "",
+            group = "",
+            floor = "",
+            room = "",
             password = "",
-            AccesLevel = 0
+            accessLevel = 0
         )
     )
 }
@@ -97,7 +97,7 @@ private fun Preview() {
 @Composable
 fun ArizaScreen(
     onBack: () -> Unit,
-    User: UserModel,
+    user: UserModel,
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val sectionTitleColor = MaterialTheme.colorScheme.secondary
@@ -161,7 +161,7 @@ fun ArizaScreen(
                         color = primary
                     )
                     Text(
-                        text = stringResource(R.string.room_floor_user, User.Xona, User.Qavat, User.FullName),
+                        text = stringResource(R.string.room_floor_user, user.room, user.floor, user.fullName),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontFamily = FontFamily.Serif
@@ -337,7 +337,7 @@ fun ArizaScreen(
             }
 
             item {
-                val Currenttime=currentTime()
+                val time = currentTime()
                 Button(
                     enabled = !(destination.isEmpty() || reason.isEmpty() || departure.isEmpty() ||
                             returnDate.isEmpty() || contact.isEmpty() || selectedRecipient.isEmpty()),
@@ -345,20 +345,20 @@ fun ArizaScreen(
 
 
                         val db = Firebase.firestore
-                        val Ariza = hashMapOf(
-                            "Login" to User.Login,
-                            "Destination" to destination,
-                            "Reason" to reason,
-                            "Departure" to departure,
-                            "ReturnDate" to returnDate,
-                            "Contact" to contact,
-                            "Recipient" to selectedRecipient,
-                            "Time" to Currenttime,
+                        val ariza = hashMapOf(
+                            "login" to user.login,
+                            "destination" to destination,
+                            "reason" to reason,
+                            "departure" to departure,
+                            "returnDate" to returnDate,
+                            "contact" to contact,
+                            "recipient" to selectedRecipient,
+                            "time" to time,
                             "state" to ArizaState.Pending.name,
-                            "Qavat" to User.Qavat
+                            "floor" to user.floor
                         )
 
-                        db.collection("Ariza").add(Ariza)
+                        db.collection("Ariza").add(ariza)
                         onBack()
                     },
                     modifier = Modifier

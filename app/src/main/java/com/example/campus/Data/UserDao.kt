@@ -1,4 +1,4 @@
-package com.example.campus.Data
+package com.example.campus.data
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -13,7 +13,7 @@ interface UserDao {
     @Query("SELECT * FROM users")
     fun getAllUsers(): Flow<List<UserModel>>
 
-    @Query("SELECT * FROM users WHERE Login = :login LIMIT 1")
+    @Query("SELECT * FROM users WHERE login = :login LIMIT 1")
     suspend fun getUserByLogin(login: String): UserModel?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

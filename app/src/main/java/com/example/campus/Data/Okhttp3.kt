@@ -1,13 +1,14 @@
-package com.example.campus.Data
+package com.example.campus.data
 
 import android.content.Context
-import okhttp3.Interceptor
+import androidx.core.content.edit
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import androidx.core.content.edit
+import okhttp3.Interceptor
+import okhttp3.Response
 
 class TokenManager(context: Context) {
-    private val masterKey = MasterKey.Builder(context)
+    private val masterKey = MasterKey.Builder(context, MasterKey.DEFAULT_MASTER_KEY_ALIAS)
         .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
         .build()
 
@@ -19,23 +20,25 @@ class TokenManager(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
 
-    // Simplified get/save functions
     fun getToken(): String? = sharedPreferences.getString("auth_token", null)
 
     fun saveToken(token: String) {
         sharedPreferences.edit { putString("auth_token", token) }
     }
+
+    fun clearToken() {
+        sharedPreferences.edit { remove("auth_token") }
+    }
 }
 
 class AuthInterceptor(private val tokenManager: TokenManager) : Interceptor {
-    override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
-        val requestBuilder = chain.request().newBuilder()
-
-        // Corrected: just call the function, don't use p0/p1
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val original = chain.request()
         val token = tokenManager.getToken()
 
-        if (token != null) {
-            requestBuilder.addHeader("Authorization", "Bearer $token")
+        val requestBuilder = original.newBuilder()
+        if (!token.isNullOrBlank()) {
+            requestBuilder.header("Authorization", "Bearer $token")
         }
 
         return chain.proceed(requestBuilder.build())

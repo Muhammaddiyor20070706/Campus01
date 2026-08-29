@@ -58,9 +58,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.campus.Data.LoginState
-import com.example.campus.Data.LoginViewModel
-import com.example.campus.Data.UserModel
+import com.example.campus.data.LoginState
+import com.example.campus.data.LoginViewModel
+import com.example.campus.data.UserModel
 import com.example.campus.R
 
 

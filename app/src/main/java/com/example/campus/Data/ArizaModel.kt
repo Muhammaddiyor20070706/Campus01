@@ -1,4 +1,4 @@
-package com.example.campus.Data
+package com.example.campus.data
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -10,7 +10,7 @@ import androidx.room.PrimaryKey
     foreignKeys = [
         ForeignKey(
             entity = UserModel::class,
-            parentColumns = ["Login"],
+            parentColumns = ["login"],
             childColumns = ["userLogin"],
             onDelete = ForeignKey.CASCADE
         )
@@ -21,11 +21,11 @@ data class ArizaModel(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val userLogin: String,
-    val Destination: String,
-    val Reason: String,
-    val Departure: String,
-    val ReturnDate: String,
-    val Contact: String = "+998 ",
-    val Time: String,
+    val destination: String,
+    val reason: String,
+    val departureDate: String,
+    val returnDate: String,
+    val contact: String = "+998 ",
+    val time: String,
     val state: String
 )

@@ -73,11 +73,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.Navigator
 import androidx.navigation.compose.NavHost
-import com.example.campus.Data.HemisApiService
-import com.example.campus.Data.HemisViewModel
-import com.example.campus.Data.RetrofitClient
-import com.example.campus.Data.UiState
-import com.example.campus.Data.UserModel
+import com.example.campus.data.UserModel
 import com.example.campus.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -90,26 +86,13 @@ import kotlinx.coroutines.withContext
 )
 @Composable
 private fun Preview() {
-    // We can't easily mock HemisApiService here for preview
-}
-suspend fun getGpaScore(apiService: HemisApiService): Double = withContext(Dispatchers.IO) {
-    // 1. Call the API via the Retrofit interface
-    val response = apiService.getGpa()
-
-    // 2. Extract only the GPA value
-    if (response.success) {
-        return@withContext response.data.current_student.gpa
-    } else {
-        // Return 0.0 or throw an exception if the API fails
-        throw Exception("Failed to fetch GPA: API returned false success")
-    }
+    // Preview
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     user: UserModel,
-    apiService: HemisApiService,
     onSettings: () -> Unit,
     onNavigateToAriza: () -> Unit = {},
     onNavigateToLessons: () -> Unit = {},
@@ -122,13 +105,6 @@ fun HomeScreen(
     val accentTeal = MaterialTheme.colorScheme.tertiary
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
     val context = LocalContext.current
-    val gpaScore by produceState<Double?>(initialValue = null, key1 = user.Login) {
-        value = try {
-            getGpaScore(apiService) // Calling the suspend function with apiService
-        } catch (e: Exception) {
-            null // Handle errors (or return a default value like 0.0)
-        }
-    }
 
     var visible by rememberSaveable { mutableStateOf(false) }
     
@@ -153,7 +129,7 @@ fun HomeScreen(
                 Text(
                     text = stringResource(
                         R.string.welcome_user_caps,
-                        user.FullName.split(" ")
+                        user.fullName.split(" ")
                             .firstOrNull()?.uppercase() ?: stringResource(R.string.default_user)
                     ),
                     style = MaterialTheme.typography.labelLarge.copy(
@@ -423,7 +399,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
-                                gpaScore?.toString() ?: "Loading...",
+                                "4.5",
                                 style = MaterialTheme.typography.headlineLarge.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 48.sp
@@ -456,8 +432,7 @@ fun HomeScreen(
                             verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    stringResource(R.string.semester_end)+ "${gpaScore?.div(5)
-                                        ?.times(100)}",
+                                    stringResource(R.string.semester_end)+ " 90%",
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                                 )

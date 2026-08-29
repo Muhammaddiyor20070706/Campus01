@@ -1,4 +1,4 @@
-package com.example.campus.Data
+package com.example.campus.data
 data class LoginRequest(
     val login: String, // Student ID
     val password: String
