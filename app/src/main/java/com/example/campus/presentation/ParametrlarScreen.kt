@@ -70,22 +70,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.campus.data.UserModel
 import com.example.campus.R
 
-@Preview
-@Composable
-private fun Prev() {
-    ParametrlarScreen(
-        UserModel(
-            login = "",
-            fullName = "",
-            faculty = "",
-            group = "",
-            floor = "",
-            room = "",
-            password = "",
-            accessLevel = 0
-        )
-    )
-}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParametrlarScreen(

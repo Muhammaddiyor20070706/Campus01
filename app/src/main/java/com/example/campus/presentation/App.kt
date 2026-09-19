@@ -165,7 +165,7 @@ fun App() {
             ) {
                 NavHost(
                     navController = navController,
-                    modifier = Modifier.fillMaxSize().padding(top = 48.dp),
+                    modifier = Modifier.fillMaxSize().padding(top = 36.dp),
                     startDestination = if (users.isEmpty()){
                         Screen.Login
                     }else{
@@ -231,8 +231,11 @@ fun App() {
                     }
                     composable<Screen.Parametrlar> {
                         loggedInUser?.let { user ->
+
                             ParametrlarScreen(user = user)
+
                         }
+
                     }
                     composable<Screen.LibsAriza> {
                         LibsAriza()
@@ -288,7 +291,13 @@ fun App() {
 
                         IconButton(
                             modifier = Modifier.size(32.dp),
-                            onClick = { navController.navigate(Screen.Parametrlar) }
+                            onClick = {
+                                if (currentDestination?.hasRoute<Screen.Parametrlar>() == false){
+                                    navController.navigate(Screen.Parametrlar){
+                                        popUpTo(Screen.Home){inclusive=true}
+                                    }
+                                }
+                            }
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AccountCircle,
