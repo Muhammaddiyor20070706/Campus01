@@ -1,5 +1,7 @@
 package com.example.campus.presentation
 
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -42,6 +44,7 @@ fun LessonsScreen() {
     val primaryBlue = Color(0xFF2196F3)
     val accentTeal = Color(0xFF2DD4BF)
     val cardBg = Color.White.copy(alpha = 0.25f)
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -79,173 +82,349 @@ fun LessonsScreen() {
                     )
                 )
             }
-            // Active Meeting Card
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(32.dp))
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.4f), Color.Transparent)
-                            ),
-                            RoundedCornerShape(32.dp)
-                        ),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = cardBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.Add,
-                                contentDescription = null,
-                                tint = Color.Red,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                stringResource(R.string.active_meeting),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.Red
+
+            if (isLandscape) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        // Active Meeting Card
+                        Card(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(32.dp))
+                                .border(
+                                    1.dp,
+                                    Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.4f), Color.Transparent)
+                                    ),
+                                    RoundedCornerShape(32.dp)
+                                ),
+                            shape = RoundedCornerShape(32.dp),
+                            colors = CardDefaults.cardColors(containerColor = cardBg),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.Add,
+                                        contentDescription = null,
+                                        tint = Color.Red,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        stringResource(R.string.active_meeting),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.Red
+                                        )
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(R.string.quantum_mechanics),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                                 )
-                            )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    stringResource(R.string.lecture_description),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.Gray
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.DarkGray)
+                                    )
+                                    Spacer(modifier = Modifier.width((-8).dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.Gray)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(stringResource(R.string.plus_42), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        stringResource(R.string.participants_waiting),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.Gray
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
+                                Button(
+                                    onClick = { },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(56.dp),
+                                    shape = RoundedCornerShape(28.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
+                                ) {
+                                    Icon(Icons.Default.Videocam, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(stringResource(R.string.join_live_lesson), fontWeight = FontWeight.Bold)
+                                }
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(160.dp)
+                                        .clip(RoundedCornerShape(24.dp))
+                                        .background(Color.DarkGray)
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop,
+                                        alpha = 0.5f
+                                    )
+                                }
+                            }
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            stringResource(R.string.quantum_mechanics),
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            stringResource(R.string.lecture_description),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Gray
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
 
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Participants avatars placeholder
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.DarkGray)
-                            )
-                            Spacer(modifier = Modifier.width((-8).dp))
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.Gray)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.plus_42), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                stringResource(R.string.participants_waiting),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.Gray
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        Button(
-                            onClick = { },
+                        // Upcoming Today Card
+                        Card(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            shape = RoundedCornerShape(28.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
+                                .weight(1f)
+                                .clip(RoundedCornerShape(32.dp))
+                                .border(
+                                    1.dp,
+                                    Brush.verticalGradient(
+                                        listOf(Color.White.copy(alpha = 0.4f), Color.Transparent)
+                                    ),
+                                    RoundedCornerShape(32.dp)
+                                ),
+                            shape = RoundedCornerShape(32.dp),
+                            colors = CardDefaults.cardColors(containerColor = cardBg),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                         ) {
-                            Icon(Icons.Default.Videocam, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.join_live_lesson), fontWeight = FontWeight.Bold)
-                        }
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        stringResource(R.string.upcoming_today),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                    )
+                                    Icon(Icons.Default.CalendarToday, null, modifier = Modifier.size(20.dp))
+                                }
+                                Spacer(modifier = Modifier.height(16.dp))
 
-                        Spacer(modifier = Modifier.height(20.dp))
+                                UpcomingItem(
+                                    stringResource(R.string.time_10pm_1130pm),
+                                    stringResource(R.string.digital_ethics),
+                                    stringResource(R.string.prof_chen)
+                                )
+                                UpcomingItem(
+                                    stringResource(R.string.time_1215pm_0145pm),
+                                    stringResource(R.string.behavioral_economics),
+                                    stringResource(R.string.dr_jenkins)
+                                )
+                                UpcomingItem(
+                                    stringResource(R.string.time_03pm_0430pm),
+                                    stringResource(R.string.weekly_office_hours),
+                                    stringResource(R.string.open_session)
+                                )
 
-                        // Thumbnail Placeholder
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(160.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .background(Color.DarkGray)
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
-                                contentDescription = null,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                                alpha = 0.5f
-                            )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(
+                                    onClick = { },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp),
+                                    shape = RoundedCornerShape(24.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color(0xFFE2E8F0).copy(alpha = 0.5f),
+                                        contentColor = primaryBlue
+                                    )
+                                ) {
+                                    Text(stringResource(R.string.view_full_schedule), fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
-            }
-            // Upcoming Today
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(32.dp))
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(Color.White.copy(alpha = 0.4f), Color.Transparent)
+            } else {
+                // Active Meeting Card
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(32.dp))
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.4f), Color.Transparent)
+                                ),
+                                RoundedCornerShape(32.dp)
                             ),
-                            RoundedCornerShape(32.dp)
-                        ),
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = cardBg),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        shape = RoundedCornerShape(32.dp),
+                        colors = CardDefaults.cardColors(containerColor = cardBg),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = Color.Red,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    stringResource(R.string.active_meeting),
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.Red
+                                    )
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                stringResource(R.string.upcoming_today),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                stringResource(R.string.quantum_mechanics),
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
                             )
-                            Icon(Icons.Default.CalendarToday, null, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                stringResource(R.string.lecture_description),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.Gray
+                            )
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.DarkGray)
+                                )
+                                Spacer(modifier = Modifier.width((-8).dp))
+                                Box(
+                                    modifier = Modifier
+                                        .size(32.dp)
+                                        .clip(CircleShape)
+                                        .background(Color.Gray)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.plus_42), style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    stringResource(R.string.participants_waiting),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.Gray
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Button(
+                                onClick = { },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                shape = RoundedCornerShape(28.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = primaryBlue)
+                            ) {
+                                Icon(Icons.Default.Videocam, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.join_live_lesson), fontWeight = FontWeight.Bold)
+                            }
+
+                            Spacer(modifier = Modifier.height(20.dp))
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(160.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(Color.DarkGray)
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.photo_2026_03_07_23_31_02),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop,
+                                    alpha = 0.5f
+                                )
+                            }
                         }
-                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
+                // Upcoming Today
+                item {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(32.dp))
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.4f), Color.Transparent)
+                                ),
+                                RoundedCornerShape(32.dp)
+                            ),
+                        shape = RoundedCornerShape(32.dp),
+                        colors = CardDefaults.cardColors(containerColor = cardBg),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    stringResource(R.string.upcoming_today),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                                Icon(Icons.Default.CalendarToday, null, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
 
-                        UpcomingItem(
-                            stringResource(R.string.time_10pm_1130pm),
-                            stringResource(R.string.digital_ethics),
-                            stringResource(R.string.prof_chen)
-                        )
-                        UpcomingItem(
-                            stringResource(R.string.time_1215pm_0145pm),
-                            stringResource(R.string.behavioral_economics),
-                            stringResource(R.string.dr_jenkins)
-                        )
-                        UpcomingItem(
-                            stringResource(R.string.time_03pm_0430pm),
-                            stringResource(R.string.weekly_office_hours),
-                            stringResource(R.string.open_session)
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = { },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFE2E8F0).copy(alpha = 0.5f),
-                                contentColor = primaryBlue
+                            UpcomingItem(
+                                stringResource(R.string.time_10pm_1130pm),
+                                stringResource(R.string.digital_ethics),
+                                stringResource(R.string.prof_chen)
                             )
-                        ) {
-                            Text(stringResource(R.string.view_full_schedule), fontWeight = FontWeight.Bold)
+                            UpcomingItem(
+                                stringResource(R.string.time_1215pm_0145pm),
+                                stringResource(R.string.behavioral_economics),
+                                stringResource(R.string.dr_jenkins)
+                            )
+                            UpcomingItem(
+                                stringResource(R.string.time_03pm_0430pm),
+                                stringResource(R.string.weekly_office_hours),
+                                stringResource(R.string.open_session)
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = { },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp),
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFFE2E8F0).copy(alpha = 0.5f),
+                                    contentColor = primaryBlue
+                                )
+                            ) {
+                                Text(stringResource(R.string.view_full_schedule), fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -572,7 +751,7 @@ fun ArchiveItem(title: String, info: String) {
     }
 }
 
-@Preview(apiLevel = 36)
+@Preview
 @Composable
 fun LessonsPreview() {
     LessonsScreen()

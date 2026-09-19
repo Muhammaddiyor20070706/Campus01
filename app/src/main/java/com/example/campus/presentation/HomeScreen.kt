@@ -1,5 +1,7 @@
 package com.example.campus.presentation
 
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.nfc.Tag
 import android.widget.Toast
@@ -75,6 +77,8 @@ import androidx.navigation.Navigator
 import androidx.navigation.compose.NavHost
 import com.example.campus.data.UserModel
 import com.example.campus.R
+import com.example.campus.data.HemisViewModel
+import com.example.campus.data.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,12 +103,14 @@ fun HomeScreen(
     onNavigateToStatus: () -> Unit = {},
     currentScreen: NavDestination= NavDestination(
         navigatorName = "gff"
-    )
+    ),
+    hemisViewModel: HemisViewModel? = null
 ) {
     val primaryBlue = MaterialTheme.colorScheme.primary
     val accentTeal = MaterialTheme.colorScheme.tertiary
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
     val context = LocalContext.current
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     var visible by rememberSaveable { mutableStateOf(false) }
     
@@ -148,161 +154,326 @@ fun HomeScreen(
                 )
             }
 
-            // Next Lesson Card
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(cardBg)
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
-                                    Color.Transparent
-                                )
-                            ),
-                            RoundedCornerShape(32.dp)
-                        )
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = LocalIndication.current,
-                            enabled = true,
-                            onClickLabel ="" ,
-                            role = null,
-                            onClick = {onNavigateToLessons()}
-                        )
-                ) {
-                    Column {
-                        Column(modifier = Modifier.padding(20.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(accentTeal.copy(alpha = 0.2f))
-                                    .padding(horizontal = 12.dp, vertical = 4.dp)
-                            ) {
-                                Text(
-                                    stringResource(R.string.next_lesson),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = accentTeal
-                                    )
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                stringResource(R.string.algorithm_design),
-                                style = MaterialTheme.typography
-                                    .titleLarge.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                stringResource(R.string.professor_name),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Default.AccessTime,
-                                    null,
-                                    tint = accentTeal,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    stringResource(R.string.lesson_time),
-                                    style = MaterialTheme.typography
-                                        .bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(modifier = Modifier.width(20.dp))
-                                Icon(
-                                    Icons.Default.DoorSliding,
-                                    null,
-                                    tint = accentTeal,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    stringResource(R.string.room_number),
-                                    style = MaterialTheme.typography
-                                        .bodySmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
+            if (isLandscape) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        // Next Lesson Card
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(120.dp)
-                                .background(accentTeal.copy(alpha = 0.4f))
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
+                                .weight(1f)
+                                .clip(RoundedCornerShape(32.dp))
+                                .background(cardBg)
+                                .border(
+                                    1.dp,
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    RoundedCornerShape(32.dp)
+                                )
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = LocalIndication.current,
+                                    enabled = true,
+                                    onClickLabel ="" ,
+                                    role = null,
+                                    onClick = {onNavigateToLessons()}
+                                )
                         ) {
-                            Text(
-                                stringResource(R.string.campus_caps),
-                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
-                                style = MaterialTheme.typography.headlineLarge
-                                    .copy(fontWeight = FontWeight.ExtraBold)
-                            )
+                            Column {
+                                Column(modifier = Modifier.padding(20.dp)) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(accentTeal.copy(alpha = 0.2f))
+                                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.next_lesson),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = accentTeal
+                                            )
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Text(
+                                        stringResource(R.string.algorithm_design),
+                                        style = MaterialTheme.typography
+                                            .titleLarge.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        stringResource(R.string.professor_name),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            Icons.Default.AccessTime,
+                                            null,
+                                            tint = accentTeal,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            stringResource(R.string.lesson_time),
+                                            style = MaterialTheme.typography
+                                                .bodySmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Spacer(modifier = Modifier.width(20.dp))
+                                        Icon(
+                                            Icons.Default.DoorSliding,
+                                            null,
+                                            tint = accentTeal,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            stringResource(R.string.room_number),
+                                            style = MaterialTheme.typography
+                                                .bodySmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(120.dp)
+                                        .background(accentTeal.copy(alpha = 0.4f))
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        stringResource(R.string.campus_caps),
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
+                                        style = MaterialTheme.typography.headlineLarge
+                                            .copy(fontWeight = FontWeight.ExtraBold)
+                                    )
+                                }
+                            }
+                        }
+
+                        // Yangi Ariza (Request) Card
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(24.dp))
+                                .background(primaryBlue.copy(alpha = 0.85f))
+                                .border(
+                                    1.dp,
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f),
+                                            Color.Transparent
+                                        )
+                                    ),
+                                    RoundedCornerShape(24.dp)
+                                )
+                                .clickable { onNavigateToAriza() }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(20.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Default.Description,
+                                        null,
+                                        tint = MaterialTheme.colorScheme.onPrimary
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(stringResource(R.string.new_request),
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        style = MaterialTheme.typography.titleMedium
+                                            .copy(fontWeight = FontWeight.Bold))
+                                    Text(stringResource(R.string.request_desc),
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    null, tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
                         }
                     }
                 }
-            }
-
-            // Yangi Ariza (Request) Card
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(primaryBlue.copy(alpha = 0.85f))
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f),
-                                    Color.Transparent
-                                )
-                            ),
-                            RoundedCornerShape(24.dp)
-                        )
-                        .clickable { onNavigateToAriza() }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            } else {
+                // Next Lesson Card
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(cardBg)
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                                        Color.Transparent
+                                    )
+                                ),
+                                RoundedCornerShape(32.dp)
+                            )
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = LocalIndication.current,
+                                enabled = true,
+                                onClickLabel ="" ,
+                                role = null,
+                                onClick = {onNavigateToLessons()}
+                            )
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
+                        Column {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(accentTeal.copy(alpha = 0.2f))
+                                        .padding(horizontal = 12.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        stringResource(R.string.next_lesson),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = accentTeal
+                                        )
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(R.string.algorithm_design),
+                                    style = MaterialTheme.typography
+                                        .titleLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    stringResource(R.string.professor_name),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.AccessTime,
+                                        null,
+                                        tint = accentTeal,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        stringResource(R.string.lesson_time),
+                                        style = MaterialTheme.typography
+                                            .bodySmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.width(20.dp))
+                                    Icon(
+                                        Icons.Default.DoorSliding,
+                                        null,
+                                        tint = accentTeal,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        stringResource(R.string.room_number),
+                                        style = MaterialTheme.typography
+                                            .bodySmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(120.dp)
+                                    .background(accentTeal.copy(alpha = 0.4f))
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    stringResource(R.string.campus_caps),
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
+                                    style = MaterialTheme.typography.headlineLarge
+                                        .copy(fontWeight = FontWeight.ExtraBold)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Yangi Ariza (Request) Card
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(primaryBlue.copy(alpha = 0.85f))
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(
+                                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.4f),
+                                        Color.Transparent
+                                    )
+                                ),
+                                RoundedCornerShape(24.dp)
+                            )
+                            .clickable { onNavigateToAriza() }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(20.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.2f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Default.Description,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.onPrimary
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(stringResource(R.string.new_request),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    style = MaterialTheme.typography.titleMedium
+                                        .copy(fontWeight = FontWeight.Bold))
+                                Text(stringResource(R.string.request_desc),
+                                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                             Icon(
-                                Icons.Default.Description,
-                                null,
-                                tint = MaterialTheme.colorScheme.onPrimary
+                                Icons.AutoMirrored.Filled.ArrowForward,
+                                null, tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(stringResource(R.string.new_request),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                style = MaterialTheme.typography.titleMedium
-                                    .copy(fontWeight = FontWeight.Bold))
-                            Text(stringResource(R.string.request_desc),
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowForward,
-                            null, tint = MaterialTheme.colorScheme.onPrimary
-                        )
                     }
                 }
             }
@@ -371,6 +542,12 @@ fun HomeScreen(
             }
             // GPA Card
             item {
+                val gpaState = hemisViewModel?.gpaState?.collectAsState()?.value
+                
+                LaunchedEffect(Unit) {
+                    hemisViewModel?.fetchStudentGpa()
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -398,8 +575,17 @@ fun HomeScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
+                            val gpaText = when (gpaState) {
+                                is UiState.Success -> gpaState.gpa.toString()
+                                is UiState.Loading -> "..."
+                                else -> "4.5"
+                            }
+                            val rankText = when (gpaState) {
+                                is UiState.Success -> " / Rank: ${gpaState.rank}"
+                                else -> ""
+                            }
                             Text(
-                                "4.5",
+                                gpaText,
                                 style = MaterialTheme.typography.headlineLarge.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 48.sp
@@ -408,7 +594,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Text(
-                                stringResource(R.string.current_gpa),
+                                stringResource(R.string.current_gpa) + rankText,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = 8.dp)

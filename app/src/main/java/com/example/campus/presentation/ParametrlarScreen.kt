@@ -74,7 +74,8 @@ import com.example.campus.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParametrlarScreen(
-    user: UserModel
+    user: UserModel,
+    onLogout: () -> Unit = {}
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val accentTeal = MaterialTheme.colorScheme.tertiary
@@ -344,7 +345,15 @@ fun ParametrlarScreen(
                 Button(
                     onClick = { 
                         title = logoutTitle
-                        content = { LogoutDialogContent { showDialog = false } }
+                        content = { 
+                            LogoutDialogContent(
+                                onCancel = { showDialog = false },
+                                onConfirm = {
+                                    showDialog = false
+                                    onLogout()
+                                }
+                            ) 
+                        }
                         showDialog = true 
                     },
                     modifier = Modifier
@@ -413,7 +422,7 @@ fun SimpleDialogText(text: String) {
 }
 
 @Composable
-fun LogoutDialogContent(onCancel: () -> Unit) {
+fun LogoutDialogContent(onCancel: () -> Unit, onConfirm: () -> Unit) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text(stringResource(R.string.logout_confirmation))
         Spacer(modifier = Modifier.height(24.dp))
@@ -422,7 +431,7 @@ fun LogoutDialogContent(onCancel: () -> Unit) {
                 Text(stringResource(R.string.cancel))
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { /* Handle actual logout */ }) {
+            Button(onClick = onConfirm) {
                 Text(stringResource(R.string.logout))
             }
         }

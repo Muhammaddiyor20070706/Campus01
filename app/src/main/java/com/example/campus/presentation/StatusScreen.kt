@@ -1,5 +1,7 @@
 package com.example.campus.presentation
 
+import android.content.res.Configuration
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -66,6 +68,7 @@ fun StatusScreen(
     user: UserModel
 ) {
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
+    val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         visible = true
@@ -101,185 +104,375 @@ fun StatusScreen(
                 )
             }
 
-            // Application Status Card
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(cardBg)
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
-                            ),
-                            RoundedCornerShape(32.dp)
-                        )
-                ) {
-                    Column(modifier = Modifier.padding(24.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.Top
+            if (isLandscape) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        // Application Status Card
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(32.dp))
+                                .background(cardBg)
+                                .border(
+                                    1.dp,
+                                    Brush.verticalGradient(
+                                        listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                    ),
+                                    RoundedCornerShape(32.dp)
+                                )
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    stringResource(R.string.summer_internship_grant),
-                                    style = MaterialTheme
-                                        .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                    color= MaterialTheme.colorScheme.onSurface
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    stringResource(R.string.application_id_label),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f))
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    stringResource(R.string.in_review),
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                            Column(modifier = Modifier.padding(24.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            stringResource(R.string.summer_internship_grant),
+                                            style = MaterialTheme
+                                                .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                            color= MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            stringResource(R.string.application_id_label),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f))
+                                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.in_review),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                            )
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(32.dp))
+
+                                // Progress Indicator
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    StatusStep(
+                                        stringResource(R.string.tyutor),
+                                        stringResource(R.string.verified),
+                                        Icons.Default.CheckCircle,
+                                        MaterialTheme.colorScheme.primary,
+                                        true
                                     )
-                                )
+                                    Box(modifier = Modifier.weight(1f)
+                                        .height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                                    )
+                                    StatusStep(
+                                        stringResource(R.string.dekan),
+                                        stringResource(R.string.in_progress),
+                                        Icons.Default.Sync,
+                                        MaterialTheme.colorScheme.primary,
+                                        true
+                                    )
+                                    Box(modifier = Modifier.weight(1f)
+                                        .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                                    StatusStep(
+                                        stringResource(R.string.rektor),
+                                        stringResource(R.string.pending),
+                                        Icons.Default.HourglassEmpty,
+                                        MaterialTheme.colorScheme.outlineVariant,
+                                        false
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(32.dp))
+
+                                // Comment Section
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(16.dp)) {
+                                        Text(
+                                            stringResource(R.string.latest_comment),
+                                            style = MaterialTheme.typography
+                                                .labelSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            stringResource(R.string.comment_text),
+                                            style = MaterialTheme.typography
+                                                .bodySmall.copy(fontStyle = FontStyle.Italic),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(32.dp))
-
-                        // Progress Indicator
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            StatusStep(
-                                stringResource(R.string.tyutor),
-                                stringResource(R.string.verified),
-                                Icons.Default.CheckCircle,
-                                MaterialTheme.colorScheme.primary,
-                                true
-                            )
-                            Box(modifier = Modifier.weight(1f)
-                                .height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
-                            )
-                            StatusStep(
-                                stringResource(R.string.dekan),
-                                stringResource(R.string.in_progress),
-                                Icons.Default.Sync,
-                                MaterialTheme.colorScheme.primary,
-                                true
-                            )
-                            Box(modifier = Modifier.weight(1f)
-                                .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                            StatusStep(
-                                stringResource(R.string.rektor),
-                                stringResource(R.string.pending),
-                                Icons.Default.HourglassEmpty,
-                                MaterialTheme.colorScheme.outlineVariant,
-                                false
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(32.dp))
-
-                        // Comment Section
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    stringResource(R.string.latest_comment),
-                                    style = MaterialTheme.typography
-                                        .labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        // Library Section
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(32.dp))
+                                .background(cardBg)
+                                .border(
+                                    1.dp,
+                                    Brush.verticalGradient(
+                                        listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                    ),
+                                    RoundedCornerShape(32.dp)
                                 )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    stringResource(R.string.comment_text),
-                                    style = MaterialTheme.typography
-                                        .bodySmall.copy(fontStyle = FontStyle.Italic),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ) {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        stringResource(R.string.library),
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Icon(
+                                        Icons.Default.School,
+                                        null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                LibraryItem(
+                                    stringResource(R.string.advanced_algorithm),
+                                    stringResource(R.string.due_in_3_days),
+                                    0.7f,
+                                    MaterialTheme.colorScheme.error
                                 )
+                                LibraryItem(
+                                    stringResource(R.string.digital_governance),
+                                    stringResource(R.string.due_in_14_days),
+                                    0.3f,
+                                    MaterialTheme.colorScheme.tertiary
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(
+                                    onClick = {
+
+                                    },
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                                    shape = RoundedCornerShape(24.dp),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
+                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                ) {
+                                    Text(
+                                        stringResource(R.string.browse_catalog),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
+            } else {
+                // Application Status Card
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(cardBg)
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                ),
+                                RoundedCornerShape(32.dp)
+                            )
+                    ) {
+                        Column(modifier = Modifier.padding(24.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        stringResource(R.string.summer_internship_grant),
+                                        style = MaterialTheme
+                                            .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                        color= MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        stringResource(R.string.application_id_label),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f))
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        stringResource(R.string.in_review),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                    )
+                                }
+                            }
 
-            // Library Section
-            item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(32.dp))
-                        .background(cardBg)
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
-                            ),
-                            RoundedCornerShape(32.dp)
-                        )
-                ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                stringResource(R.string.library),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Icon(
-                                Icons.Default.School,
-                                null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Spacer(modifier = Modifier.height(32.dp))
+
+                            // Progress Indicator
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                StatusStep(
+                                    stringResource(R.string.tyutor),
+                                    stringResource(R.string.verified),
+                                    Icons.Default.CheckCircle,
+                                    MaterialTheme.colorScheme.primary,
+                                    true
+                                )
+                                Box(modifier = Modifier.weight(1f)
+                                    .height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                                )
+                                StatusStep(
+                                    stringResource(R.string.dekan),
+                                    stringResource(R.string.in_progress),
+                                    Icons.Default.Sync,
+                                    MaterialTheme.colorScheme.primary,
+                                    true
+                                )
+                                Box(modifier = Modifier.weight(1f)
+                                    .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                                StatusStep(
+                                    stringResource(R.string.rektor),
+                                    stringResource(R.string.pending),
+                                    Icons.Default.HourglassEmpty,
+                                    MaterialTheme.colorScheme.outlineVariant,
+                                    false
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(32.dp))
+
+                            // Comment Section
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+                                shape = RoundedCornerShape(12.dp)
+                              ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text(
+                                        stringResource(R.string.latest_comment),
+                                        style = MaterialTheme.typography
+                                            .labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        stringResource(R.string.comment_text),
+                                        style = MaterialTheme.typography
+                                            .bodySmall.copy(fontStyle = FontStyle.Italic),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
-                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
 
-                        LibraryItem(
-                            stringResource(R.string.advanced_algorithm),
-                            stringResource(R.string.due_in_3_days),
-                            0.7f,
-                            MaterialTheme.colorScheme.error
-                        )
-                        LibraryItem(
-                            stringResource(R.string.digital_governance),
-                            stringResource(R.string.due_in_14_days),
-                            0.3f,
-                            MaterialTheme.colorScheme.tertiary
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = {
-
-                            },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                // Library Section
+                item {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(32.dp))
+                            .background(cardBg)
+                            .border(
+                                1.dp,
+                                Brush.verticalGradient(
+                                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                                ),
+                                RoundedCornerShape(32.dp)
                             )
-                        ) {
-                            Text(
-                                stringResource(R.string.browse_catalog),
-                                fontWeight = FontWeight.Bold
+                    ) {
+                        Column(modifier = Modifier.padding(20.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    stringResource(R.string.library),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Icon(
+                                    Icons.Default.School,
+                                    null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            LibraryItem(
+                                stringResource(R.string.advanced_algorithm),
+                                stringResource(R.string.due_in_3_days),
+                                0.7f,
+                                MaterialTheme.colorScheme.error
                             )
+                            LibraryItem(
+                                stringResource(R.string.digital_governance),
+                                stringResource(R.string.due_in_14_days),
+                                0.3f,
+                                MaterialTheme.colorScheme.tertiary
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(
+                                onClick = {
+
+                                },
+                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                                shape = RoundedCornerShape(24.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            ) {
+                                Text(
+                                    stringResource(R.string.browse_catalog),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                     }
                 }
