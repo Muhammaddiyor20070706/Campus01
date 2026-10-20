@@ -83,6 +83,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.campus.R
 import com.example.campus.data.AppDatabase
+import com.example.campus.data.ArizaRepository
+import com.example.campus.data.ArizaViewModel
 import com.example.campus.data.LoginViewModel
 import com.example.campus.data.HemisViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -136,6 +138,12 @@ fun App() {
         }
     })
     val userDao = remember { db.userDao() }
+    val arizaRepository = remember { ArizaRepository(db.arizaDao()) }
+    val arizaViewModel: ArizaViewModel = viewModel(factory = object : ViewModelProvider.Factory {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            return ArizaViewModel(arizaRepository) as T
+        }
+    })
 
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -390,7 +398,7 @@ fun App() {
                                         }
                                     },
                                     viewModel= remember { 
-                                        LoginViewModel(tokenManager, authService, userDao)
+                                        LoginViewModel(tokenManager, authService, userDao, apiService)
                                     }
                                 )
                             }
@@ -402,6 +410,7 @@ fun App() {
                                         onNavigateToAriza = { navController.navigate(Screen.Ariza) },
                                         onNavigateToLessons = { navController.navigate(Screen.Lessons) },
                                         onNavigateToStatus = { navController.navigate(Screen.Status) },
+                                        onNavigateToLibs = { navController.navigate(Screen.LibsAriza) },
                                         hemisViewModel = hemisViewModel
                                     )
                                 }
@@ -410,7 +419,8 @@ fun App() {
                                 loggedInUser?.let { user ->
                                     ArizaScreen(
                                         onBack = { navController.popBackStack() },
-                                        user = user
+                                        user = user,
+                                        arizaViewModel = arizaViewModel
                                     )
                                 }
                             }
@@ -419,6 +429,7 @@ fun App() {
                                 loggedInUser?.let { user ->
                                     ParametrlarScreen(
                                         user = user,
+                                        userDao = userDao,
                                         onLogout = {
                                             scope.launch(Dispatchers.IO) {
                                                 userDao.deleteUser(user)
@@ -428,6 +439,9 @@ fun App() {
                                             navController.navigate(Screen.Login) {
                                                 popUpTo(Screen.Home) { inclusive = true }
                                             }
+                                        },
+                                        onUserUpdated = { updatedUser ->
+                                            loggedInUser = updatedUser
                                         }
                                     )
                                 }
@@ -440,7 +454,11 @@ fun App() {
                             }
                             composable<Screen.Status> {
                                 loggedInUser?.let { user ->
-                                    StatusScreen(user = user)
+                                    StatusScreen(
+                                        user = user,
+                                        arizaViewModel = arizaViewModel,
+                                        onNavigateToAriza = { navController.navigate(Screen.Ariza) }
+                                    )
                                 }
                             }
                         }
@@ -494,7 +512,7 @@ fun App() {
                                     }
                                 },
                                 viewModel= remember { 
-                                    LoginViewModel(tokenManager, authService, userDao)
+                                    LoginViewModel(tokenManager, authService, userDao, apiService)
                                 }
                             )
                         }
@@ -506,6 +524,7 @@ fun App() {
                                     onNavigateToAriza = { navController.navigate(Screen.Ariza) },
                                     onNavigateToLessons = { navController.navigate(Screen.Lessons) },
                                     onNavigateToStatus = { navController.navigate(Screen.Status) },
+                                    onNavigateToLibs = { navController.navigate(Screen.LibsAriza) },
                                     hemisViewModel = hemisViewModel
                                 )
                             }
@@ -514,7 +533,8 @@ fun App() {
                             loggedInUser?.let { user ->
                                 ArizaScreen(
                                     onBack = { navController.popBackStack() },
-                                    user = user
+                                    user = user,
+                                    arizaViewModel = arizaViewModel
                                 )
                             }
                         }
@@ -523,6 +543,7 @@ fun App() {
                             loggedInUser?.let { user ->
                                 ParametrlarScreen(
                                     user = user,
+                                    userDao = userDao,
                                     onLogout = {
                                         scope.launch(Dispatchers.IO) {
                                             userDao.deleteUser(user)
@@ -532,6 +553,9 @@ fun App() {
                                         navController.navigate(Screen.Login) {
                                             popUpTo(Screen.Home) { inclusive = true }
                                         }
+                                    },
+                                    onUserUpdated = { updatedUser ->
+                                        loggedInUser = updatedUser
                                     }
                                 )
                             }
@@ -544,7 +568,11 @@ fun App() {
                         }
                         composable<Screen.Status> {
                             loggedInUser?.let { user ->
-                                StatusScreen(user = user)
+                                StatusScreen(
+                                    user = user,
+                                    arizaViewModel = arizaViewModel,
+                                    onNavigateToAriza = { navController.navigate(Screen.Ariza) }
+                                )
                             }
                         }
                     }

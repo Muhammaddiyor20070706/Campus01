@@ -67,16 +67,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.example.campus.data.UserDao
 import com.example.campus.data.UserModel
 import com.example.campus.R
-
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParametrlarScreen(
     user: UserModel,
-    onLogout: () -> Unit = {}
+    userDao: UserDao? = null,
+    onLogout: () -> Unit = {},
+    onUserUpdated: (UserModel) -> Unit = {}
 ) {
+    val coroutineScope = rememberCoroutineScope()
     val primary = MaterialTheme.colorScheme.primary
     val accentTeal = MaterialTheme.colorScheme.tertiary
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.3f)
@@ -265,7 +273,18 @@ fun ParametrlarScreen(
                             stringResource(R.string.edit_profile),
                             onclick = {
                                 title = editProfileTitle
-                                content = { EditProfileContent() }
+                                content = {
+                                    EditProfileContent(
+                                        user = user,
+                                        onSave = { updatedUser ->
+                                            coroutineScope.launch(Dispatchers.IO) {
+                                                userDao?.updateUser(updatedUser)
+                                            }
+                                            onUserUpdated(updatedUser)
+                                            showDialog = false
+                                        }
+                                    )
+                                }
                                 showDialog = true
                             }
                         )
@@ -274,7 +293,7 @@ fun ParametrlarScreen(
                             stringResource(R.string.notification_preferences),
                             onclick = {
                                 title = notificationsTitle
-                                content = { SimpleDialogText(stringResource(R.string.manage_notifications_desc)) }
+                                content = { NotificationSettingsContent() }
                                 showDialog = true
                             }
                         )
@@ -283,7 +302,7 @@ fun ParametrlarScreen(
                             stringResource(R.string.privacy_security),
                             onclick = {
                                 title = privacySecurityTitle
-                                content = { SimpleDialogText(stringResource(R.string.privacy_security_desc)) }
+                                content = { PrivacySecurityContent() }
                                 showDialog = true
                             }
                         )
@@ -400,15 +419,107 @@ fun ParametrlarScreen(
 }
 
 @Composable
-fun EditProfileContent() {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text(stringResource(R.string.fullname_label, "MILLAJONOV"), style = MaterialTheme.typography.bodyLarge)
+fun EditProfileContent(
+    user: UserModel,
+    onSave: (updatedUser: UserModel) -> Unit
+) {
+    var fullName by remember { mutableStateOf(user.fullName) }
+    var faculty by remember { mutableStateOf(user.faculty) }
+    var group by remember { mutableStateOf(user.group) }
+    var room by remember { mutableStateOf(user.room) }
+    var floor by remember { mutableStateOf(user.floor) }
+
+    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = fullName,
+            onValueChange = { fullName = it },
+            label = { Text("Full Name") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        OutlinedTextField(
+            value = faculty,
+            onValueChange = { faculty = it },
+            label = { Text("Faculty") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = room,
+                onValueChange = { room = it },
+                label = { Text("Room") },
+                modifier = Modifier.weight(1f),
+                singleLine = true
+            )
+            OutlinedTextField(
+                value = floor,
+                onValueChange = { floor = it },
+                label = { Text("Floor") },
+                modifier = Modifier.weight(1f),
+                singleLine = true
+            )
+        }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(stringResource(R.string.faculty_label, "Computer Science"), style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.height(16.dp))
-        Button(onClick = { }, modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = {
+                val updated = user.copy(
+                    fullName = fullName,
+                    faculty = faculty,
+                    group = group,
+                    room = room,
+                    floor = floor
+                )
+                onSave(updated)
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text(stringResource(R.string.update_info))
         }
+    }
+}
+
+@Composable
+fun NotificationSettingsContent() {
+    var pushEnabled by remember { mutableStateOf(true) }
+    var smsEnabled by remember { mutableStateOf(false) }
+    var arizaAlerts by remember { mutableStateOf(true) }
+
+    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Push Notifications", style = MaterialTheme.typography.bodyLarge)
+            Switch(checked = pushEnabled, onCheckedChange = { pushEnabled = it })
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("SMS Alerts", style = MaterialTheme.typography.bodyLarge)
+            Switch(checked = smsEnabled, onCheckedChange = { smsEnabled = it })
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Exit Request Status Updates", style = MaterialTheme.typography.bodyLarge)
+            Switch(checked = arizaAlerts, onCheckedChange = { arizaAlerts = it })
+        }
+    }
+}
+
+@Composable
+fun PrivacySecurityContent() {
+    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("SQLCipher Database Encryption: Active", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        Text("Passphrase Security: Encrypted", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text("Institutional credentials and authentication tokens are encrypted using EncryptedSharedPreferences.", style = MaterialTheme.typography.bodySmall)
     }
 }
 

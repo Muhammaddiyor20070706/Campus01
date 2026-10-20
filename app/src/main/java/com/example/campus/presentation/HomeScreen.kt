@@ -101,6 +101,7 @@ fun HomeScreen(
     onNavigateToAriza: () -> Unit = {},
     onNavigateToLessons: () -> Unit = {},
     onNavigateToStatus: () -> Unit = {},
+    onNavigateToLibs: () -> Unit = {},
     currentScreen: NavDestination= NavDestination(
         navigatorName = "gff"
     ),
@@ -510,8 +511,8 @@ fun HomeScreen(
                         icon = Icons.AutoMirrored.Filled.LibraryBooks,
                         color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f),
-                        onclick = {title ->
-
+                        onclick = { title ->
+                            onNavigateToLibs()
                         }
                     )
                 }

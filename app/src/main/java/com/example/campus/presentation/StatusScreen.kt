@@ -59,18 +59,27 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.collectAsState
 import com.example.campus.R
+import com.example.campus.data.ArizaModel
 import com.example.campus.data.UserModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatusScreen(
-    user: UserModel
+    user: UserModel,
+    arizaViewModel: com.example.campus.data.ArizaViewModel? = null,
+    onNavigateToAriza: () -> Unit = {}
 ) {
     val cardBg = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+
+    val userRequestsState = arizaViewModel?.requests?.collectAsState()
+    val userRequests = userRequestsState?.value ?: emptyList()
+
+    LaunchedEffect(user.login) {
+        arizaViewModel?.observeUserRequests(user.login)
         visible = true
     }
 
@@ -111,116 +120,16 @@ fun StatusScreen(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        // Application Status Card
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(32.dp))
-                                .background(cardBg)
-                                .border(
-                                    1.dp,
-                                    Brush.verticalGradient(
-                                        listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
-                                    ),
-                                    RoundedCornerShape(32.dp)
-                                )
-                        ) {
-                            Column(modifier = Modifier.padding(24.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.Top
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            stringResource(R.string.summer_internship_grant),
-                                            style = MaterialTheme
-                                                .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                            color= MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            stringResource(R.string.application_id_label),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f))
-                                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                                    ) {
-                                        Text(
-                                            stringResource(R.string.in_review),
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                                            )
-                                        )
+                        // Application Status Section
+                        Box(modifier = Modifier.weight(1f)) {
+                            if (userRequests.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    userRequests.forEach { req ->
+                                        ArizaCard(ariza = req, cardBg = cardBg)
                                     }
                                 }
-
-                                Spacer(modifier = Modifier.height(32.dp))
-
-                                // Progress Indicator
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    StatusStep(
-                                        stringResource(R.string.tyutor),
-                                        stringResource(R.string.verified),
-                                        Icons.Default.CheckCircle,
-                                        MaterialTheme.colorScheme.primary,
-                                        true
-                                    )
-                                    Box(modifier = Modifier.weight(1f)
-                                        .height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
-                                    )
-                                    StatusStep(
-                                        stringResource(R.string.dekan),
-                                        stringResource(R.string.in_progress),
-                                        Icons.Default.Sync,
-                                        MaterialTheme.colorScheme.primary,
-                                        true
-                                    )
-                                    Box(modifier = Modifier.weight(1f)
-                                        .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                                    StatusStep(
-                                        stringResource(R.string.rektor),
-                                        stringResource(R.string.pending),
-                                        Icons.Default.HourglassEmpty,
-                                        MaterialTheme.colorScheme.outlineVariant,
-                                        false
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.height(32.dp))
-
-                                // Comment Section
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Column(modifier = Modifier.padding(16.dp)) {
-                                        Text(
-                                            stringResource(R.string.latest_comment),
-                                            style = MaterialTheme.typography
-                                                .labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        Spacer(modifier = Modifier.height(8.dp))
-                                        Text(
-                                            stringResource(R.string.comment_text),
-                                            style = MaterialTheme.typography
-                                                .bodySmall.copy(fontStyle = FontStyle.Italic),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
+                            } else {
+                                EmptyArizaCard(cardBg = cardBg, onNavigateToAriza = onNavigateToAriza)
                             }
                         }
 
@@ -273,9 +182,7 @@ fun StatusScreen(
 
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Button(
-                                    onClick = {
-
-                                    },
+                                    onClick = { },
                                     modifier = Modifier.fillMaxWidth().height(48.dp),
                                     shape = RoundedCornerShape(24.dp),
                                     colors = ButtonDefaults.buttonColors(
@@ -293,118 +200,16 @@ fun StatusScreen(
                     }
                 }
             } else {
-                // Application Status Card
+                // Application Status Section (Portrait)
                 item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(32.dp))
-                            .background(cardBg)
-                            .border(
-                                1.dp,
-                                Brush.verticalGradient(
-                                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
-                                ),
-                                RoundedCornerShape(32.dp)
-                            )
-                    ) {
-                        Column(modifier = Modifier.padding(24.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.Top
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        stringResource(R.string.summer_internship_grant),
-                                        style = MaterialTheme
-                                            .typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                        color= MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        stringResource(R.string.application_id_label),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f))
-                                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                                ) {
-                                    Text(
-                                        stringResource(R.string.in_review),
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                                        )
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(32.dp))
-
-                            // Progress Indicator
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                StatusStep(
-                                    stringResource(R.string.tyutor),
-                                    stringResource(R.string.verified),
-                                    Icons.Default.CheckCircle,
-                                    MaterialTheme.colorScheme.primary,
-                                    true
-                                )
-                                Box(modifier = Modifier.weight(1f)
-                                    .height(2.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
-                                )
-                                StatusStep(
-                                    stringResource(R.string.dekan),
-                                    stringResource(R.string.in_progress),
-                                    Icons.Default.Sync,
-                                    MaterialTheme.colorScheme.primary,
-                                    true
-                                )
-                                Box(modifier = Modifier.weight(1f)
-                                    .height(2.dp).background(MaterialTheme.colorScheme.outlineVariant))
-                                StatusStep(
-                                    stringResource(R.string.rektor),
-                                    stringResource(R.string.pending),
-                                    Icons.Default.HourglassEmpty,
-                                    MaterialTheme.colorScheme.outlineVariant,
-                                    false
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(32.dp))
-
-                            // Comment Section
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-                                shape = RoundedCornerShape(12.dp)
-                              ) {
-                                Column(modifier = Modifier.padding(16.dp)) {
-                                    Text(
-                                        stringResource(R.string.latest_comment),
-                                        style = MaterialTheme.typography
-                                            .labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        stringResource(R.string.comment_text),
-                                        style = MaterialTheme.typography
-                                            .bodySmall.copy(fontStyle = FontStyle.Italic),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                    if (userRequests.isNotEmpty()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            userRequests.forEach { req ->
+                                ArizaCard(ariza = req, cardBg = cardBg)
                             }
                         }
+                    } else {
+                        EmptyArizaCard(cardBg = cardBg, onNavigateToAriza = onNavigateToAriza)
                     }
                 }
 
@@ -714,6 +519,180 @@ fun AttendanceDay(
                     tint = if (isChecked || isSpecial) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun ArizaCard(
+    ariza: ArizaModel,
+    cardBg: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(cardBg)
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                ),
+                RoundedCornerShape(32.dp)
+            )
+    ) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = ariza.destination,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Reason: ${ariza.reason}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "Dates: ${ariza.departureDate} - ${ariza.returnDate}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(
+                            when (ariza.state) {
+                                "Approved" -> Color(0xFF10B981).copy(alpha = 0.2f)
+                                "Rejected" -> MaterialTheme.colorScheme.errorContainer
+                                else -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
+                            }
+                        )
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = ariza.state.uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = when (ariza.state) {
+                                "Approved" -> Color(0xFF047857)
+                                "Rejected" -> MaterialTheme.colorScheme.onErrorContainer
+                                else -> MaterialTheme.colorScheme.onSecondaryContainer
+                            }
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Progress Steps
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val isApproved = ariza.state == "Approved"
+                val isRejected = ariza.state == "Rejected"
+
+                StatusStep(
+                    stringResource(R.string.tyutor),
+                    stringResource(R.string.verified),
+                    Icons.Default.CheckCircle,
+                    MaterialTheme.colorScheme.primary,
+                    true
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(2.dp)
+                        .background(
+                            if (isApproved || !isRejected) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                            else MaterialTheme.colorScheme.outlineVariant
+                        )
+                )
+                StatusStep(
+                    stringResource(R.string.dekan),
+                    if (isApproved) stringResource(R.string.verified) else if (isRejected) "REJECTED" else stringResource(R.string.in_progress),
+                    if (isApproved) Icons.Default.CheckCircle else Icons.Default.Sync,
+                    if (isRejected) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    !isRejected
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(2.dp)
+                        .background(
+                            if (isApproved) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                            else MaterialTheme.colorScheme.outlineVariant
+                        )
+                )
+                StatusStep(
+                    stringResource(R.string.rektor),
+                    if (isApproved) stringResource(R.string.verified) else stringResource(R.string.pending),
+                    if (isApproved) Icons.Default.CheckCircle else Icons.Default.HourglassEmpty,
+                    MaterialTheme.colorScheme.primary,
+                    isApproved
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyArizaCard(
+    cardBg: Color,
+    onNavigateToAriza: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(cardBg)
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Color.Transparent)
+                ),
+                RoundedCornerShape(32.dp)
+            )
+            .padding(24.dp)
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = "Yangi ariza mavjud emas",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Chiqish arizasi berish uchun tugmani bosing.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
+                onClick = onNavigateToAriza,
+                shape = RoundedCornerShape(20.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Text(text = "Yangi Ariza Yaratish", fontWeight = FontWeight.Bold)
             }
         }
     }

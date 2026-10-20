@@ -10,7 +10,8 @@ import kotlinx.coroutines.launch
 class LoginViewModel(
     private val tokenManager: TokenManager,
     private val authService: AuthService,
-    private val userDao: UserDao
+    private val userDao: UserDao,
+    private val hemisApiService: HemisApiService? = null
 ) : ViewModel() {
 
     var loginState by mutableStateOf<LoginState>(LoginState.Idle)
@@ -24,17 +25,33 @@ class LoginViewModel(
                 if (authResponse.success) {
                     tokenManager.saveToken(authResponse.data.token)
                     
-                    // Create a placeholder user to satisfy app logic without profile API call
+                    var fullName = "Student $studentId"
+                    var facultyName = ""
+                    var groupName = ""
+
+                    // Fetch profile if hemisApiService is available
+                    hemisApiService?.let { api ->
+                        try {
+                            val meResponse = api.getMe()
+                            if (meResponse.success) {
+                                meResponse.data.fullName.let { if (it.isNotBlank()) fullName = it }
+                                meResponse.data.faculty?.name?.let { facultyName = it }
+                                meResponse.data.group?.name?.let { groupName = it }
+                            }
+                        } catch (e: Exception) {
+                            // Non-critical API failure; proceed with fallback profile
+                        }
+                    }
+
                     val user = UserModel(
                         login = studentId,
-                        fullName = "Student",
-                        faculty = "",
-                        group = "",
+                        fullName = fullName,
+                        faculty = facultyName,
+                        group = groupName,
                         password = pass,
                         accessLevel = 1
                     )
                     
-                    // Optional: Save to Room if you want to remember the login
                     userDao.insertUser(user)
                     
                     loginState = LoginState.Success(user)

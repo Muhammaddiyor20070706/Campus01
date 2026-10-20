@@ -40,6 +40,7 @@ import com.example.campus.R
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LessonsScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val lightGray = Color(0xFFF8FAFC)
     val primaryBlue = Color(0xFF2196F3)
     val accentTeal = Color(0xFF2DD4BF)
@@ -47,8 +48,19 @@ fun LessonsScreen() {
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     
     var visible by remember { mutableStateOf(false) }
+    var showVideoDialog by remember { mutableStateOf(false) }
+    var showScheduleDialog by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         visible = true
+    }
+
+    if (showVideoDialog) {
+        VideoPlayerDialog(onDismissRequest = { showVideoDialog = false })
+    }
+
+    if (showScheduleDialog) {
+        ScheduleDialog(onDismissRequest = { showScheduleDialog = false })
     }
 
     AnimatedVisibility(
@@ -162,7 +174,7 @@ fun LessonsScreen() {
                                 Spacer(modifier = Modifier.height(20.dp))
 
                                 Button(
-                                    onClick = { },
+                                    onClick = { showVideoDialog = true },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(56.dp),
@@ -242,7 +254,9 @@ fun LessonsScreen() {
 
                                 Spacer(modifier = Modifier.height(16.dp))
                                 Button(
-                                    onClick = { },
+                                    onClick = {
+                                        android.widget.Toast.makeText(context, "Live darsga ulaninmoqda...", android.widget.Toast.LENGTH_SHORT).show()
+                                    },
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp),
@@ -332,7 +346,7 @@ fun LessonsScreen() {
                             Spacer(modifier = Modifier.height(20.dp))
 
                             Button(
-                                onClick = { },
+                                onClick = { showScheduleDialog = true },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(56.dp),
@@ -413,7 +427,7 @@ fun LessonsScreen() {
 
                             Spacer(modifier = Modifier.height(16.dp))
                             Button(
-                                onClick = { },
+                                onClick = { showScheduleDialog = true },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp),
@@ -525,7 +539,9 @@ fun LessonsScreen() {
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Button(
-                                    onClick = { },
+                                    onClick = {
+                                        android.widget.Toast.makeText(context, "Live darsga ulaninmoqda...", android.widget.Toast.LENGTH_SHORT).show()
+                                    },
                                     modifier = Modifier.height(36.dp),
                                     shape = RoundedCornerShape(18.dp),
                                     colors = ButtonDefaults.buttonColors(
@@ -747,6 +763,82 @@ fun ArchiveItem(title: String, info: String) {
                 Text(info, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
             }
             Icon(Icons.Default.MoreVert, null, tint = Color.Gray)
+        }
+    }
+}
+
+@Composable
+fun ScheduleDialog(onDismissRequest: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(24.dp)
+        ) {
+            Column {
+                Text(
+                    text = "Full Class Schedule",
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text("• Monday: 10:00 AM - Quantum Mechanics", style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("• Tuesday: 12:15 PM - Digital Ethics", style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("• Wednesday: 02:00 PM - Behavioral Economics", style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("• Thursday: 03:00 PM - Weekly Office Hours", style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("• Friday: 09:00 AM - Algorithm Analysis", style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(24.dp))
+                Button(
+                    onClick = onDismissRequest,
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Text("Close")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun VideoPlayerDialog(onDismissRequest: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val exoPlayer = remember {
+        androidx.media3.exoplayer.ExoPlayer.Builder(context).build().apply {
+            val videoUri = android.net.Uri.parse("android.resource://${context.packageName}/${R.raw.splash}")
+            setMediaItem(androidx.media3.common.MediaItem.fromUri(videoUri))
+            prepare()
+            playWhenReady = true
+        }
+    }
+
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            exoPlayer.release()
+        }
+    }
+
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(280.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color.Black)
+        ) {
+            androidx.compose.ui.viewinterop.AndroidView(
+                factory = { ctx ->
+                    androidx.media3.ui.PlayerView(ctx).apply {
+                        player = exoPlayer
+                    }
+                },
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }

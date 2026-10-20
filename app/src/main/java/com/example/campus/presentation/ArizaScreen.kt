@@ -98,6 +98,7 @@ private fun Preview() {
 fun ArizaScreen(
     onBack: () -> Unit,
     user: UserModel,
+    arizaViewModel: com.example.campus.data.ArizaViewModel? = null
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val sectionTitleColor = MaterialTheme.colorScheme.secondary
@@ -342,24 +343,48 @@ fun ArizaScreen(
                     enabled = !(destination.isEmpty() || reason.isEmpty() || departure.isEmpty() ||
                             returnDate.isEmpty() || contact.isEmpty() || selectedRecipient.isEmpty()),
                     onClick = {
-
-
-                        val db = Firebase.firestore
-                        val ariza = hashMapOf(
-                            "login" to user.login,
-                            "destination" to destination,
-                            "reason" to reason,
-                            "departure" to departure,
-                            "returnDate" to returnDate,
-                            "contact" to contact,
-                            "recipient" to selectedRecipient,
-                            "time" to time,
-                            "state" to ArizaState.Pending.name,
-                            "floor" to user.floor
-                        )
-
-                        db.collection("Ariza").add(ariza)
-                        onBack()
+                        if (arizaViewModel != null) {
+                            arizaViewModel.submitRequest(
+                                userLogin = user.login,
+                                destination = destination,
+                                reason = reason,
+                                departureDate = departure,
+                                returnDate = returnDate,
+                                contact = contact,
+                                recipient = selectedRecipient,
+                                time = time,
+                                floor = user.floor,
+                                onSuccess = {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Ariza yuborildi!",
+                                        android.widget.Toast.LENGTH_SHORT
+                                    ).show()
+                                    onBack()
+                                }
+                            )
+                        } else {
+                            val db = Firebase.firestore
+                            val ariza = hashMapOf(
+                                "login" to user.login,
+                                "destination" to destination,
+                                "reason" to reason,
+                                "departure" to departure,
+                                "returnDate" to returnDate,
+                                "contact" to contact,
+                                "recipient" to selectedRecipient,
+                                "time" to time,
+                                "state" to ArizaState.Pending.name,
+                                "floor" to user.floor
+                            )
+                            db.collection("Ariza").add(ariza)
+                            android.widget.Toast.makeText(
+                                context,
+                                "Ariza yuborildi!",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            onBack()
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()

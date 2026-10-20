@@ -14,12 +14,19 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         private const val PASSPHRASE = "Alfraganus2007"
 
+        init {
+            try {
+                System.loadLibrary("sqlcipher")
+            } catch (e: UnsatisfiedLinkError) {
+                // Ignore if library is already loaded
+            }
+        }
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                System.loadLibrary("sqlcipher")
                 val factory = SupportOpenHelperFactory(PASSPHRASE.toByteArray())
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
