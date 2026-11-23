@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.example.campus.R
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -810,7 +811,7 @@ fun VideoPlayerDialog(onDismissRequest: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val exoPlayer = remember {
         androidx.media3.exoplayer.ExoPlayer.Builder(context).build().apply {
-            val videoUri = android.net.Uri.parse("android.resource://${context.packageName}/${R.raw.splash}")
+            val videoUri = "android.resource://${context.packageName}/${R.raw.splash}".toUri()
             setMediaItem(androidx.media3.common.MediaItem.fromUri(videoUri))
             prepare()
             playWhenReady = true

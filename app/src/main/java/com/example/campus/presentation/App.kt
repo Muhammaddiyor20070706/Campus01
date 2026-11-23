@@ -192,7 +192,6 @@ fun App() {
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    // Vertical Navigation Rail matching the floating bar style
                     AnimatedVisibility(
                         visible = !isLogin && !isAriza,
                         enter = fadeIn(tween(600)) + slideInHorizontally(tween(600)) { -it },

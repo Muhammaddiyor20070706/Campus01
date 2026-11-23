@@ -39,7 +39,6 @@ class LoginViewModel(
                                 meResponse.data.group?.name?.let { groupName = it }
                             }
                         } catch (e: Exception) {
-                            // Non-critical API failure; proceed with fallback profile
                         }
                     }
 
